@@ -1005,6 +1005,7 @@
     </div>
   </div>
 
+  <script src="../../assets/grammar-grading.js"></script>
   <script>
     /* ==========================================================================
        SINGLE SOURCE OF TRUTH (Answer Keys and Data)
@@ -1227,27 +1228,8 @@
       });
     });
 
-    function normalizeContractions(str) {
-      return str
-        .replace(/’/g, "'")
-        .replace(/\baren\'t\b/gi, "are not")
-        .replace(/\bisn\'t\b/gi, "is not")
-        .replace(/\bdon\'t\b/gi, "do not")
-        .replace(/\bdoesn\'t\b/gi, "does not")
-        .replace(/\bdidn\'t\b/gi, "did not")
-        .replace(/\bcan\'t\b/gi, "cannot")
-        .replace(/\bwon\'t\b/gi, "will not")
-        .replace(/\bwasn\'t\b/gi, "was not")
-        .replace(/\bweren\'t\b/gi, "were not");
-    }
-
     function normalizeString(str) {
-      if (!str) return "";
-      let clean = str.trim().toLowerCase();
-      clean = normalizeContractions(clean);
-      clean = clean.replace(/[.,!?;:]/g, ""); // Ignore ending punctuation for flexible typing
-      clean = clean.replace(/\s+/g, " ").trim();
-      return clean;
+        return HTGrammar.normalize(str, { contractions: "be", exclamation: true });
     }
 
     function shuffleArray(arr) {
@@ -1439,7 +1421,7 @@
 
         corrBox.innerHTML = `
           <div class="feedback-user-ans">
-            Em chọn / trả lời: <span style="color: ${isCorrect ? '#059669' : '#dc2626'}">${displayUser}</span> ${isCorrect ? '✅' : '❌'}
+            Em chọn / trả lời: <span style="color: ${isCorrect ? '#059669' : '#dc2626'}">${HTGrammar.escapeHtml(displayUser)}</span> ${isCorrect ? '✅' : '❌'}
           </div>
           ${!isCorrect ? `<div class="feedback-correct-ans">Đáp án đúng: <span>${canonical}</span> ✅</div>` : ''}
           <div class="feedback-explanation">💡 <strong>Giải thích:</strong> ${qData.explanation}</div>

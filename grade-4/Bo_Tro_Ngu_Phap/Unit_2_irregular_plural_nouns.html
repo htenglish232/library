@@ -547,6 +547,7 @@
     </div>
 </div>
 
+<script src="../../assets/grammar-grading.js"></script>
 <script>
     // Global Worksheet State
     let isSubmitted = false;
@@ -728,7 +729,7 @@
         // Render Part 3 using strictly ONE consistent mode (wordOrderMode)
         let p3HTML = `
             <div class="section-title"><span>C</span> Word Order (Sắp xếp từ thành câu hoàn chỉnh)</div>
-            <p style="font-size: 0.95rem; color: #475569; margin-bottom: 15px; font-style: italic;">${p3Instruction.innerHTML}</p>
+            <p id="part3Instruction" style="font-size: 0.95rem; color: #475569; margin-bottom: 15px; font-style: italic;">${p3Instruction.innerHTML}</p>
         `;
 
         part3Data.forEach((q, index) => {
@@ -797,11 +798,7 @@
     }
 
     function normalizeString(str) {
-        if (!str) return "";
-        return str.trim()
-                  .toLowerCase()
-                  .replace(/\s+/g, ' ') // Collapse multiple spaces
-                  .replace(/\s+([.,?!])/g, '$1'); // Remove spaces before punctuation
+        return HTGrammar.normalize(str);
     }
 
     function submitWorksheet() {
@@ -859,7 +856,7 @@
                 feedback.className = 'feedback incorrect';
                 let displayAns = inputEl.value.trim() === "" ? "(Chưa nhập)" : inputEl.value;
                 feedback.innerHTML = `
-                    Em viết: <b>${displayAns}</b> ❌<br>
+                    Em viết: <b>${HTGrammar.escapeHtml(displayAns)}</b> ❌<br>
                     Đáp án đúng: <span class="correct-answer-text">${q.correct}</span> ✅<br>
                     <div class="explanation-text">Giải thích: ${q.exp}</div>
                 `;
@@ -896,7 +893,7 @@
                 feedback.className = 'feedback incorrect';
                 let displayAns = inputEl.value.trim() === "" ? "(Chưa làm)" : inputEl.value;
                 feedback.innerHTML = `
-                    Câu của em: <b>${displayAns}</b> ❌<br>
+                    Câu của em: <b>${HTGrammar.escapeHtml(displayAns)}</b> ❌<br>
                     Đáp án đúng: <span class="correct-answer-text">${q.correct}</span> ✅<br>
                     <div class="explanation-text">Giải thích: ${q.exp}</div>
                 `;

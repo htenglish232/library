@@ -224,6 +224,7 @@
     </div>
   </div>
 
+  <script src="../../assets/grammar-grading.js"></script>
   <script>
     /* ==========================================================================
        SINGLE SOURCE OF TRUTH: 27 QUESTIONS VERIFIED STRICTLY FROM UNIT 17
@@ -403,8 +404,7 @@
         canonicalAnswer: "He finishes his homework quickly.",
         acceptedAnswers: [
           "He finishes his homework quickly.",
-          "he finishes his homework quickly",
-          "He finishes his homework quickly"
+          "He quickly finishes his homework."
         ],
         explanation: "Cấu trúc: Chủ ngữ (He) + Động từ (finishes) + Tân ngữ (his homework) + Trạng từ thể cách (quickly)."
       },
@@ -415,8 +415,7 @@
         canonicalAnswer: "They bark noisily.",
         acceptedAnswers: [
           "They bark noisily.",
-          "they bark noisily",
-          "They bark noisily"
+          "They noisily bark."
         ],
         explanation: "Cấu trúc: Chủ ngữ (They) + Động từ (bark) + Trạng từ thể cách (noisily)."
       },
@@ -439,8 +438,7 @@
         canonicalAnswer: "She cries sadly.",
         acceptedAnswers: [
           "She cries sadly.",
-          "she cries sadly",
-          "She cries sadly"
+          "She sadly cries."
         ],
         explanation: "Cấu trúc: Chủ ngữ (She) + Động từ (cries) + Trạng từ thể cách (sadly)."
       },
@@ -466,8 +464,7 @@
         canonicalAnswer: "She solves the problem easily.",
         acceptedAnswers: [
           "She solves the problem easily.",
-          "she solves the problem easily",
-          "She solves the problem easily"
+          "She easily solves the problem."
         ],
         explanation: "Sai ở từ 'easy' (tính từ). Ta phải dùng trạng từ 'easily' (đổi y thành ily) để bổ nghĩa cho động từ 'solves'."
       },
@@ -478,22 +475,20 @@
         canonicalAnswer: "You write a letter neatly.",
         acceptedAnswers: [
           "You write a letter neatly.",
-          "you write a letter neatly",
-          "You write a letter neatly"
+          "You neatly write a letter."
         ],
         explanation: "Sai ở từ 'neat' (tính từ). Ta phải dùng trạng từ 'neatly' để bổ nghĩa cho động từ 'write'."
       },
       {
         id: "q25",
         part: "E",
-        wrongSentence: "We happily live.",
+        wrongSentence: "We live happy.",
         canonicalAnswer: "We live happily.",
         acceptedAnswers: [
           "We live happily.",
-          "we live happily",
-          "We live happily"
+          "We happily live."
         ],
-        explanation: "Sai vị trí trạng từ: Trạng từ thể cách đứng sau động từ chính ➔ 'We live happily'."
+        explanation: "Dùng trạng từ 'happily' (đổi y thành ily) để diễn tả cách chúng ta sống: 'We live happily.'"
       },
       {
         id: "q26",
@@ -546,39 +541,7 @@
 
     /* Chuẩn hóa câu tự nhập (Normalize Contractions, Casing, Spaces, Apostrophes) */
     function normalizeText(str) {
-      if (!str) return "";
-      let text = str.trim().toLowerCase();
-      // Chuẩn hóa dấu nháy đơn
-      text = text.replace(/’/g, "'");
-      // Chuẩn hóa khoảng trắng
-      text = text.replace(/\s+/g, ' ');
-      // Bỏ khoảng trắng trước dấu câu
-      text = text.replace(/\s+([.,?!])/g, '$1');
-      // Bỏ dấu chấm ở cuối câu để so sánh linh hoạt
-      text = text.replace(/[.?!]+$/, '');
-      
-      // Chuẩn hóa Contractions chuẩn
-      const contractions = {
-        "aren't": "are not",
-        "isn't": "is not",
-        "don't": "do not",
-        "doesn't": "does not",
-        "didn't": "did not",
-        "can't": "cannot",
-        "won't": "will not",
-        "haven't": "have not",
-        "hasn't": "has not",
-        "hadn't": "had not",
-        "wasn't": "was not",
-        "weren't": "were not"
-      };
-
-      for (const [k, v] of Object.entries(contractions)) {
-        const regex = new RegExp(`\\b${k}\\b`, 'g');
-        text = text.replace(regex, v);
-      }
-
-      return text.trim();
+        return HTGrammar.normalize(str, { contractions: "be", comma: true });
     }
 
     function initWorksheet() {

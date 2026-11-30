@@ -849,6 +849,7 @@ body {
   </div>
 </div>
 
+<script src="../../assets/grammar-grading.js"></script>
 <script>
 let submitted = false;
 
@@ -870,13 +871,7 @@ function playAudio(textToSpeak) {
 
 // Normalizer for text input comparison
 function normalizeText(str) {
-  if (!str) return "";
-  return str
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .replace(/\s+([.,!?;:])/g, '$1')
-    .replace(/[.?!]+$/, '');
+    return HTGrammar.normalize(str, { contractions: "be" });
 }
 
 /* PART A: 10 items (Page 46) */
@@ -1383,7 +1378,7 @@ function processGrading() {
     } else {
       qElem.classList.add("incorrect");
       fb.className = "feedback-box incorrect";
-      const displayAns = rawVal ? `<code>${rawVal}</code>` : `<span style="color: #dc2626; font-weight: 700;">Chưa làm</span>`;
+      const displayAns = rawVal ? `<code>${HTGrammar.escapeHtml(rawVal)}</code>` : `<span style="color: #dc2626; font-weight: 700;">Chưa làm</span>`;
       fb.innerHTML = `❌ <strong>Chưa đúng!</strong><br>
         • Câu trả lời của em: ${displayAns}<br>
         • Đáp án đúng: <strong>${item.ans}</strong><br>
@@ -1408,7 +1403,7 @@ function processGrading() {
     } else {
       qElem.classList.add("incorrect");
       fb.className = "feedback-box incorrect";
-      const displayAns = userVal ? `<code>${userVal}</code>` : `<span style="color: #dc2626; font-weight: 700;">Chưa làm</span>`;
+      const displayAns = userVal ? `<code>${HTGrammar.escapeHtml(userVal)}</code>` : `<span style="color: #dc2626; font-weight: 700;">Chưa làm</span>`;
       fb.innerHTML = `❌ <strong>Chưa chính xác!</strong><br>
         • Câu trả lời của em: ${displayAns}<br>
         • Đáp án đúng: <strong>${item.ans}</strong> ➔ <em>${item.subject} ${item.ans} ${item.verb}.</em><br>
@@ -1440,7 +1435,7 @@ function processGrading() {
     } else {
       qElem.classList.add("incorrect");
       fb.className = "feedback-box incorrect";
-      const displayAns = isAnswered ? `<code>${userBe || "..."} ${rawVing || "..."}</code>` : `<span style="color: #dc2626; font-weight: 700;">Chưa làm</span>`;
+      const displayAns = isAnswered ? `<code>${userBe || "..."} ${HTGrammar.escapeHtml(rawVing || "...")}</code>` : `<span style="color: #dc2626; font-weight: 700;">Chưa làm</span>`;
       fb.innerHTML = `❌ <strong>Chưa đúng!</strong><br>
         • Câu trả lời của em: ${displayAns}<br>
         • Đáp án đúng: <strong>${item.ansBe} ${item.ansVing}</strong><br>
@@ -1474,7 +1469,7 @@ function processGrading() {
     } else {
       qElem.classList.add("incorrect");
       fb.className = "feedback-box incorrect";
-      const displayAns = isAnswered ? `<code>${userBe || "..."} ${rawVing || "..."}</code>` : `<span style="color: #dc2626; font-weight: 700;">Chưa làm</span>`;
+      const displayAns = isAnswered ? `<code>${userBe || "..."} ${HTGrammar.escapeHtml(rawVing || "...")}</code>` : `<span style="color: #dc2626; font-weight: 700;">Chưa làm</span>`;
       fb.innerHTML = `❌ <strong>Chưa đúng!</strong><br>
         • Câu trả lời của em: ${displayAns}<br>
         • Đáp án đúng: <strong>${item.ansBe} ${item.ansVing}</strong><br>
@@ -1501,7 +1496,7 @@ function processGrading() {
     } else {
       qElem.classList.add("incorrect");
       fb.className = "feedback-box incorrect";
-      const displayAns = userVal ? `<code>${userVal}</code>` : `<span style="color: #dc2626; font-weight: 700;">Chưa làm</span>`;
+      const displayAns = userVal ? `<code>${HTGrammar.escapeHtml(userVal)}</code>` : `<span style="color: #dc2626; font-weight: 700;">Chưa làm</span>`;
       fb.innerHTML = `❌ <strong>Chưa chính xác!</strong><br>
         • Câu trả lời của em: ${displayAns}<br>
         • Sửa lại đúng là: <strong>${item.correct}</strong><br>
@@ -1540,7 +1535,7 @@ function processGrading() {
     } else {
       qElem.classList.add("incorrect");
       fb.className = "feedback-box incorrect";
-      const displayAns = isBlank ? `<span style="color: #dc2626; font-weight: 700;">Chưa làm</span>` : `<code>${userSentence}</code>`;
+      const displayAns = isBlank ? `<span style="color: #dc2626; font-weight: 700;">Chưa làm</span>` : `<code>${HTGrammar.escapeHtml(userSentence)}</code>`;
       fb.innerHTML = `❌ <strong>Thứ tự từ chưa đúng!</strong><br>
         • Câu của em: ${displayAns}<br>
         • Đáp án đúng: <strong>${item.target}</strong><br>

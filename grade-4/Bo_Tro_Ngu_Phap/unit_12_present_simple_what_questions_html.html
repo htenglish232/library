@@ -966,6 +966,7 @@
 
     </div>
 
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         let submitted = false;
 
@@ -1086,12 +1087,7 @@
         }
 
         function normalizeString(str) {
-            if (!str) return "";
-            return str
-                .trim()
-                .toLowerCase()
-                .replace(/\s+/g, " ") // Normalize multiple spaces
-                .replace(/\s+([?.!,])/g, "$1"); // Normalize space before punctuation
+            return HTGrammar.normalize(str);
         }
 
         function submitWorksheet() {
@@ -1165,22 +1161,22 @@
             // Q10
             const q10_q = normalizeString(document.getElementById("ans_10_q").value);
             const q10_a = normalizeString(document.getElementById("ans_10_a").value);
-            const isQ10Correct = (q10_q === "do" && (q10_a === "they fly" || q10_a === "fly"));
-            markQuestion("q10", isQ10Correct, "do / They fly", "Hỏi: What do they do...? Trả lời: They fly kites.");
+            const isQ10Correct = (q10_q === "do" && q10_a === "they fly");
+            markQuestion("q10", isQ10Correct, "do / They fly", "Hỏi: What do they do...? Trả lời: They fly kites.", [document.getElementById("ans_10_q").value, document.getElementById("ans_10_a").value].join(" / "));
             if (isQ10Correct) score++;
 
             // Q11
             const q11_q = normalizeString(document.getElementById("ans_11_q").value);
             const q11_a = normalizeString(document.getElementById("ans_11_a").value);
-            const isQ11Correct = (q11_q === "what does" && (q11_a === "she cooks" || q11_a === "cooks"));
-            markQuestion("q11", isQ11Correct, "What does / She cooks", "Hỏi: What does she do...? Trả lời: She cooks dinner (thêm 's' vào động từ cook).");
+            const isQ11Correct = (q11_q === "what does" && q11_a === "she cooks");
+            markQuestion("q11", isQ11Correct, "What does / She cooks", "Hỏi: What does she do...? Trả lời: She cooks dinner (thêm 's' vào động từ cook).", [document.getElementById("ans_11_q").value, document.getElementById("ans_11_a").value].join(" / "));
             if (isQ11Correct) score++;
 
             // Q12
             const q12_q = normalizeString(document.getElementById("ans_12_q").value);
             const q12_a = normalizeString(document.getElementById("ans_12_a").value);
-            const isQ12Correct = (q12_q === "what does" && (q12_a === "it chases" || q12_a === "the cat chases" || q12_a === "chases"));
-            markQuestion("q12", isQ12Correct, "What does / It chases", "'the cat' là chủ ngữ số ít -> dùng What does. Động từ chase chuyển thành chases.");
+            const isQ12Correct = (q12_q === "what does" && (q12_a === "it chases" || q12_a === "the cat chases"));
+            markQuestion("q12", isQ12Correct, "What does / It chases", "'the cat' là chủ ngữ số ít -> dùng What does. Động từ chase chuyển thành chases.", [document.getElementById("ans_12_q").value, document.getElementById("ans_12_a").value].join(" / "));
             if (isQ12Correct) score++;
 
             // SECTION D GRADING (Word Order Q13 to Q16)
@@ -1195,39 +1191,39 @@
                 }
 
                 const isCorrect = (normalizeString(userAns) === normalizeString(q.correctAnswer));
-                markQuestion(`q${q.id}`, isCorrect, q.correctAnswer, q.explanation);
+                markQuestion(`q${q.id}`, isCorrect, q.correctAnswer, q.explanation, userAns);
                 if (isCorrect) score++;
             });
 
             // SECTION E GRADING (Read and correct Q17 to Q21)
             // Q17
             const q17_val = normalizeString(document.getElementById("ans_17").value);
-            const isQ17Correct = (q17_val === "i do my homework" || q17_val === "i do my homework.");
-            markQuestion("q17", isQ17Correct, "I do my homework.", "Chủ ngữ 'I' đi với động từ nguyên thể 'do', không dùng 'does'.");
+            const isQ17Correct = q17_val === "i do my homework";
+            markQuestion("q17", isQ17Correct, "I do my homework.", "Chủ ngữ 'I' đi với động từ nguyên thể 'do', không dùng 'does'.", document.getElementById("ans_17").value);
             if (isQ17Correct) score++;
 
             // Q18
             const q18_val = normalizeString(document.getElementById("ans_18").value);
-            const isQ18Correct = (q18_val === "what does he do" || q18_val === "what does he do?");
-            markQuestion("q18", isQ18Correct, "What does he do?", "Sau trợ động từ 'does', động từ chính giữ nguyên thể là 'do'.");
+            const isQ18Correct = q18_val === "what does he do?";
+            markQuestion("q18", isQ18Correct, "What does he do?", "Sau trợ động từ 'does', động từ chính giữ nguyên thể là 'do'.", document.getElementById("ans_18").value);
             if (isQ18Correct) score++;
 
             // Q19
             const q19_val = normalizeString(document.getElementById("ans_19").value);
-            const isQ19Correct = (q19_val === "he drinks orange juice" || q19_val === "he drinks orange juice.");
-            markQuestion("q19", isQ19Correct, "He drinks orange juice.", "Chủ ngữ 'He' cần động từ thêm 's' -> 'drinks'.");
+            const isQ19Correct = q19_val === "he drinks orange juice";
+            markQuestion("q19", isQ19Correct, "He drinks orange juice.", "Chủ ngữ 'He' cần động từ thêm 's' -> 'drinks'.", document.getElementById("ans_19").value);
             if (isQ19Correct) score++;
 
             // Q20
             const q20_val = normalizeString(document.getElementById("ans_20").value);
-            const isQ20Correct = (q20_val === "what does your mother do" || q20_val === "what does your mother do?");
-            markQuestion("q20", isQ20Correct, "What does your mother do?", "'your mother' là danh từ số ít (ngôi thứ 3 số ít) -> Dùng trợ động từ 'does'.");
+            const isQ20Correct = q20_val === "what does your mother do?";
+            markQuestion("q20", isQ20Correct, "What does your mother do?", "'your mother' là danh từ số ít (ngôi thứ 3 số ít) -> Dùng trợ động từ 'does'.", document.getElementById("ans_20").value);
             if (isQ20Correct) score++;
 
             // Q21
             const q21_val = normalizeString(document.getElementById("ans_21").value);
-            const isQ21Correct = (q21_val === "she brushes her teeth" || q21_val === "she brushes her teeth.");
-            markQuestion("q21", isQ21Correct, "She brushes her teeth.", "Chủ ngữ 'She' đi với động từ tận cùng 'sh' thì thêm 'es' -> 'brushes'.");
+            const isQ21Correct = q21_val === "she brushes her teeth";
+            markQuestion("q21", isQ21Correct, "She brushes her teeth.", "Chủ ngữ 'She' đi với động từ tận cùng 'sh' thì thêm 'es' -> 'brushes'.", document.getElementById("ans_21").value);
             if (isQ21Correct) score++;
 
             // SHOW SCORE BOARD
@@ -1259,7 +1255,7 @@
             scoreBoard.scrollIntoView({ behavior: 'smooth' });
         }
 
-        function markQuestion(elementId, isCorrect, correctAnswerText, explanationText) {
+        function markQuestion(elementId, isCorrect, correctAnswerText, explanationText, actual) {
             const card = document.getElementById(elementId);
             const statusIcon = document.getElementById(`status_${elementId}`);
             const fbBox = document.getElementById(`fb_${elementId}`);
@@ -1275,7 +1271,7 @@
                 card.classList.remove("correct");
                 statusIcon.innerText = "❌";
                 statusIcon.style.color = "var(--error)";
-                fbBox.innerHTML = `<strong>Chưa đúng!</strong><br>👉 Đáp án đúng: <strong>${correctAnswerText}</strong><br>💡 <em>Giải thích:</em> ${explanationText}`;
+                fbBox.innerHTML = `<strong>Chưa đúng!</strong><br>👉 Đáp án đúng: <strong>${correctAnswerText}</strong><br>💡 <em>Giải thích:</em> ${explanationText}${HTGrammar.feedback(actual ?? HTGrammar.selectedValues(card), correctAnswerText)}`;
             }
         }
 

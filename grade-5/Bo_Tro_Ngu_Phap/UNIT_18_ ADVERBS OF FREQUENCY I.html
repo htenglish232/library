@@ -1153,10 +1153,10 @@
         <div class="question-card" id="card_q24">
             <div class="q-header">
                 <span class="q-num">Câu 24</span>
-                <button type="button" class="audio-btn" onclick="speakText('late sometimes')">🔊</button>
+                <button type="button" class="audio-btn" onclick="speakText('are sometimes')">🔊</button>
             </div>
             <div class="q-text">
-                Câu chưa đúng: <span style="color:#ef4444;">He is late sometimes.</span>
+                Câu chưa đúng: <span style="color:#ef4444;">He are sometimes late.</span>
             </div>
             <div>
                 <input type="text" class="text-input" id="input_q24" placeholder="Viết lại câu đúng vào đây...">
@@ -1183,10 +1183,10 @@
         <div class="question-card" id="card_q26">
             <div class="q-header">
                 <span class="q-num">Câu 26</span>
-                <button type="button" class="audio-btn" onclick="speakText('exercises often')">🔊</button>
+                <button type="button" class="audio-btn" onclick="speakText('often exercise')">🔊</button>
             </div>
             <div class="q-text">
-                Câu chưa đúng: <span style="color:#ef4444;">She exercises often.</span>
+                Câu chưa đúng: <span style="color:#ef4444;">She often exercise.</span>
             </div>
             <div>
                 <input type="text" class="text-input" id="input_q26" placeholder="Viết lại câu đúng vào đây...">
@@ -1198,10 +1198,10 @@
         <div class="question-card" id="card_q27">
             <div class="q-header">
                 <span class="q-num">Câu 27</span>
-                <button type="button" class="audio-btn" onclick="speakText('homework always')">🔊</button>
+                <button type="button" class="audio-btn" onclick="speakText('always does')">🔊</button>
             </div>
             <div class="q-text">
-                Câu chưa đúng: <span style="color:#ef4444;">We do our homework always.</span>
+                Câu chưa đúng: <span style="color:#ef4444;">We always does our homework.</span>
             </div>
             <div>
                 <input type="text" class="text-input" id="input_q27" placeholder="Viết lại câu đúng vào đây...">
@@ -1244,6 +1244,7 @@
     </div>
 </div>
 
+<script src="../../assets/grammar-grading.js"></script>
 <script>
 /**
  * Single Source of Truth Question Repository
@@ -1324,7 +1325,7 @@ const questionsData = [
         section: "B",
         type: "text",
         canonicalAnswer: "is never",
-        acceptedAnswers: ["is never"],
+        acceptedAnswers: ["is never", "'s never"],
         explanation: "Chủ ngữ là 'She', động từ To Be là 'is'. Trạng từ tần suất đứng SAU To Be &rarr; 'is never'."
     },
     {
@@ -1332,7 +1333,7 @@ const questionsData = [
         section: "B",
         type: "text",
         canonicalAnswer: "are usually",
-        acceptedAnswers: ["are usually"],
+        acceptedAnswers: ["are usually", "'re usually"],
         explanation: "Chủ ngữ là 'You', động từ To Be là 'are'. Trạng từ tần suất đứng SAU To Be &rarr; 'are usually'."
     },
     {
@@ -1403,7 +1404,7 @@ const questionsData = [
         canonicalAnswer: "We usually get up early.",
         acceptedAnswers: [
             "We usually get up early.",
-            "We usually get up early"
+            "Usually we get up early."
         ],
         explanation: "Cấu trúc: Chủ ngữ (We) + Trạng từ (usually) + Động từ (get up) + early."
     },
@@ -1427,7 +1428,8 @@ const questionsData = [
         canonicalAnswer: "She sometimes washes the dishes.",
         acceptedAnswers: [
             "She sometimes washes the dishes.",
-            "She sometimes washes the dishes"
+            "Sometimes she washes the dishes.",
+            "She washes the dishes sometimes."
         ],
         explanation: "Cấu trúc: Chủ ngữ (She) + Trạng từ (sometimes) + Động từ ngôi số ít (washes) + the dishes."
     },
@@ -1439,7 +1441,7 @@ const questionsData = [
         canonicalAnswer: "I am often sleepy.",
         acceptedAnswers: [
             "I am often sleepy.",
-            "I am often sleepy"
+            "Often I am sleepy."
         ],
         explanation: "Cấu trúc: Chủ ngữ (I) + Động từ To Be (am) + Trạng từ (often) + tính từ (sleepy)."
     },
@@ -1464,9 +1466,10 @@ const questionsData = [
         canonicalAnswer: "I often write a diary.",
         acceptedAnswers: [
             "I often write a diary.",
-            "I often write a diary"
+            "Often I write a diary.",
+            "I write a diary often."
         ],
-        explanation: "'write' là động từ thường &rarr; trạng từ 'often' phải đứng trước động từ: 'I often write a diary.'"
+        explanation: "'Often' thường đứng trước 'write' hoặc sau cả cụm 'write a diary'. Không đặt 'often' giữa động từ và tân ngữ."
     },
     {
         id: "q24",
@@ -1475,9 +1478,10 @@ const questionsData = [
         canonicalAnswer: "He is sometimes late.",
         acceptedAnswers: [
             "He is sometimes late.",
-            "He is sometimes late"
+            "Sometimes he is late.",
+            "He is late sometimes."
         ],
-        explanation: "'is' là động từ To Be &rarr; trạng từ 'sometimes' phải đứng sau To Be: 'He is sometimes late.'"
+        explanation: "Chủ ngữ 'he' đi với 'is'. Có thể đặt 'sometimes' sau 'is', đầu câu hoặc cuối câu."
     },
     {
         id: "q25",
@@ -1497,9 +1501,10 @@ const questionsData = [
         canonicalAnswer: "She often exercises.",
         acceptedAnswers: [
             "She often exercises.",
-            "She often exercises"
+            "Often she exercises.",
+            "She exercises often."
         ],
-        explanation: "'exercises' là động từ thường &rarr; trạng từ 'often' phải đứng trước động từ: 'She often exercises.'"
+        explanation: "Chủ ngữ 'she' đi với 'exercises'. Có thể đặt 'often' trước động từ hoặc cuối câu."
     },
     {
         id: "q27",
@@ -1510,7 +1515,7 @@ const questionsData = [
             "We always do our homework.",
             "We always do our homework"
         ],
-        explanation: "'do' là động từ thường &rarr; trạng từ 'always' phải đứng trước động từ: 'We always do our homework.'"
+        explanation: "Chủ ngữ 'we' dùng 'do'. 'Always' thường đứng trước động từ 'do': 'We always do our homework.'"
     }
 ];
 
@@ -1550,23 +1555,7 @@ function speakText(text) {
  * - tolerates optional trailing period
  */
 function normalizeAnswer(str) {
-    if (!str || typeof str !== 'string') return "";
-    let s = str.trim().toLowerCase();
-    s = s.replace(/’/g, "'");
-    s = s.replace(/\s+/g, ' ');
-    s = s.replace(/\s*([?.!,])\s*/g, '$1');
-    if (s.endsWith('.')) {
-        s = s.slice(0, -1).trim();
-    }
-    // Normalizing standard English contractions
-    s = s.replace(/\baren't\b/g, "are not")
-         .replace(/\bisn't\b/g, "is not")
-         .replace(/\bdon't\b/g, "do not")
-         .replace(/\bdoesn't\b/g, "does not")
-         .replace(/\bdidn't\b/g, "did not")
-         .replace(/\bcan't\b/g, "cannot")
-         .replace(/\bwon't\b/g, "will not");
-    return s;
+    return HTGrammar.normalize(str, { contractions: "be", comma: true });
 }
 
 function shuffleArray(arr) {

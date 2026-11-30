@@ -754,6 +754,7 @@
         <p class="mt-1">Liên hệ / Zalo: 0962240866</p>
     </footer>
 
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         let submitted = false;
 
@@ -772,19 +773,14 @@
 
         // String normalizer for flexible grading
         function normalizeText(str) {
-            if (!str) return '';
-            return str
-                .trim()
-                .toLowerCase()
-                .replace(/\s+/g, ' ')
-                .replace(/[.,?!']/g, match => match === "'" ? "'" : ''); // keep apostrophes for didn't
+            return HTGrammar.normalize(str, { period: false });
         }
 
         function gradeWorksheet() {
             if (submitted) return;
 
             let totalPoints = 0;
-            let maxPoints = 20; // 3 + 5 + 4 + 5 + 5
+            const maxPoints = 22; // 3 + 5 + 4 + 5 + 5
 
             // Helper to style result containers
             function markField(containerId, isCorrect, feedbackId, explanation) {
@@ -804,7 +800,9 @@
                     if (isCorrect) {
                         feedback.innerHTML = `<span class="font-bold text-emerald-700">✅ Đúng!</span> <span class="text-slate-600">${explanation}</span>`;
                     } else {
-                        feedback.innerHTML = `<span class="font-bold text-rose-600">❌ Chưa chính xác.</span> <span class="text-slate-700">${explanation}</span>`;
+                        const actual = /^q[ABC]/.test(containerId) || containerId === "qE5_container" ?
+                            HTGrammar.feedback(HTGrammar.selectedValues(container)) : "";
+                        feedback.innerHTML = `<span class="font-bold text-rose-600">❌ Chưa chính xác.</span> <span class="text-slate-700">${explanation}</span>${actual}`;
                     }
                 }
             }
@@ -916,64 +914,64 @@
             // === SECTION D === (5 graded items: Q2 to Q6)
             // D2: Did you have pizza yesterday?
             const d2 = normalizeText(document.getElementById('qD2').value);
-            const d2_correct = (d2 === 'did you have pizza yesterday? ' || d2 === 'did you have pizza yesterday');
+            const d2_correct = (d2 === 'did you have pizza yesterday?');
             if (d2_correct) totalPoints++;
-            markField('qD2_container', d2_correct, 'qD2_feedback', 'Câu đúng: <b>Did you have pizza yesterday?</b>');
+            markField('qD2_container', d2_correct, 'qD2_feedback', 'Câu đúng: <b>Did you have pizza yesterday?</b>' + (d2_correct ? "" : HTGrammar.feedback(document.getElementById("qD2").value, "Did you have pizza yesterday?")));
 
             // D3: Did she teach English last year?
             const d3 = normalizeText(document.getElementById('qD3').value);
-            const d3_correct = (d3 === 'did she teach english last year? ' || d3 === 'did she teach english last year');
+            const d3_correct = (d3 === 'did she teach english last year?');
             if (d3_correct) totalPoints++;
-            markField('qD3_container', d3_correct, 'qD3_feedback', 'Câu đúng: <b>Did she teach English last year?</b>');
+            markField('qD3_container', d3_correct, 'qD3_feedback', 'Câu đúng: <b>Did she teach English last year?</b>' + (d3_correct ? "" : HTGrammar.feedback(document.getElementById("qD3").value, "Did she teach English last year?")));
 
             // D4: Did they read books this afternoon?
             const d4 = normalizeText(document.getElementById('qD4').value);
-            const d4_correct = (d4 === 'did they read books this afternoon? ' || d4 === 'did they read books this afternoon');
+            const d4_correct = (d4 === 'did they read books this afternoon?');
             if (d4_correct) totalPoints++;
-            markField('qD4_container', d4_correct, 'qD4_feedback', 'Câu đúng: <b>Did they read books this afternoon?</b>');
+            markField('qD4_container', d4_correct, 'qD4_feedback', 'Câu đúng: <b>Did they read books this afternoon?</b>' + (d4_correct ? "" : HTGrammar.feedback(document.getElementById("qD4").value, "Did they read books this afternoon?")));
 
             // D5: Did you visit my grandmother last night?
             const d5 = normalizeText(document.getElementById('qD5').value);
-            const d5_correct = (d5 === 'did you visit my grandmother last night? ' || d5 === 'did you visit my grandmother last night');
+            const d5_correct = (d5 === 'did you visit my grandmother last night?');
             if (d5_correct) totalPoints++;
-            markField('qD5_container', d5_correct, 'qD5_feedback', 'Câu đúng: <b>Did you visit my grandmother last night?</b>');
+            markField('qD5_container', d5_correct, 'qD5_feedback', 'Câu đúng: <b>Did you visit my grandmother last night?</b>' + (d5_correct ? "" : HTGrammar.feedback(document.getElementById("qD5").value, "Did you visit my grandmother last night?")));
 
             // D6: Did you write a letter yesterday?
             const d6 = normalizeText(document.getElementById('qD6').value);
-            const d6_correct = (d6 === 'did you write a letter yesterday? ' || d6 === 'did you write a letter yesterday');
+            const d6_correct = (d6 === 'did you write a letter yesterday?');
             if (d6_correct) totalPoints++;
-            markField('qD6_container', d6_correct, 'qD6_feedback', 'Câu đúng: <b>Did you write a letter yesterday?</b>');
+            markField('qD6_container', d6_correct, 'qD6_feedback', 'Câu đúng: <b>Did you write a letter yesterday?</b>' + (d6_correct ? "" : HTGrammar.feedback(document.getElementById("qD6").value, "Did you write a letter yesterday?")));
 
             // === SECTION E === (5 graded items: Q2 to Q6)
             // E2: Did you study English last night?
             const e2 = normalizeText(document.getElementById('qE2').value);
-            const e2_correct = (e2 === 'did you study english last night? ' || e2 === 'did you study english last night');
+            const e2_correct = (e2 === 'did you study english last night?');
             if (e2_correct) totalPoints++;
-            markField('qE2_container', e2_correct, 'qE2_feedback', 'Sửa lỗi: Sau <b>Did</b> động từ chuyển về nguyên thể ➔ <b>Did you study English last night?</b>');
+            markField('qE2_container', e2_correct, 'qE2_feedback', 'Sửa lỗi: Sau <b>Did</b> động từ chuyển về nguyên thể ➔ <b>Did you study English last night?</b>' + (e2_correct ? "" : HTGrammar.feedback(document.getElementById("qE2").value, "Did you study English last night?")));
 
             // E3: Did he dance at the party yesterday?
             const e3 = normalizeText(document.getElementById('qE3').value);
-            const e3_correct = (e3 === 'did he dance at the party yesterday? ' || e3 === 'did he dance at the party yesterday');
+            const e3_correct = (e3 === 'did he dance at the party yesterday?');
             if (e3_correct) totalPoints++;
-            markField('qE3_container', e3_correct, 'qE3_feedback', 'Sửa lỗi: Quá khứ đơn dùng trợ động từ <b>Did</b> thay cho Does ➔ <b>Did he dance at the party yesterday?</b>');
+            markField('qE3_container', e3_correct, 'qE3_feedback', 'Sửa lỗi: Quá khứ đơn dùng trợ động từ <b>Did</b> thay cho Does ➔ <b>Did he dance at the party yesterday?</b>' + (e3_correct ? "" : HTGrammar.feedback(document.getElementById("qE3").value, "Did he dance at the party yesterday?")));
 
             // E4: Did she cook dinner last night?
             const e4 = normalizeText(document.getElementById('qE4').value);
-            const e4_correct = (e4 === 'did she cook dinner last night? ' || e4 === 'did she cook dinner last night');
+            const e4_correct = (e4 === 'did she cook dinner last night?');
             if (e4_correct) totalPoints++;
-            markField('qE4_container', e4_correct, 'qE4_feedback', 'Sửa lỗi: Dùng <b>Did</b> cho thời gian quá khứ "last night" ➔ <b>Did she cook dinner last night?</b>');
+            markField('qE4_container', e4_correct, 'qE4_feedback', 'Sửa lỗi: Dùng <b>Did</b> cho thời gian quá khứ "last night" ➔ <b>Did she cook dinner last night?</b>' + (e4_correct ? "" : HTGrammar.feedback(document.getElementById("qE4").value, "Did she cook dinner last night?")));
 
             // E5: No, I didn't. or Yes, I did.
             const e5 = normalizeText(document.getElementById('qE5').value);
-            const e5_correct = (e5 === "no, i didn't" || e5 === "no i didn't" || e5 === "yes, i did" || e5 === "yes i did");
+            const e5_correct = HTGrammar.matches(e5, ["No, I didn't.", "Yes, I did."], { contractions: true, comma: true });
             if (e5_correct) totalPoints++;
             markField('qE5_container', e5_correct, 'qE5_feedback', 'Sửa lỗi: Trả lời phải đồng nhất (Yes đi với did, No đi với didn\'t) ➔ <b>No, I didn\'t.</b> hoặc <b>Yes, I did.</b>');
 
             // E6: Did it rain yesterday?
             const e6 = normalizeText(document.getElementById('qE6').value);
-            const e6_correct = (e6 === 'did it rain yesterday? ' || e6 === 'did it rain yesterday');
+            const e6_correct = (e6 === 'did it rain yesterday?');
             if (e6_correct) totalPoints++;
-            markField('qE6_container', e6_correct, 'qE6_feedback', 'Sửa lỗi: Sau Did dùng động từ nguyên thể (bỏ -ed) ➔ <b>Did it rain yesterday?</b>');
+            markField('qE6_container', e6_correct, 'qE6_feedback', 'Sửa lỗi: Sau Did dùng động từ nguyên thể (bỏ -ed) ➔ <b>Did it rain yesterday?</b>' + (e6_correct ? "" : HTGrammar.feedback(document.getElementById("qE6").value, "Did it rain yesterday?")));
 
             // Display Results
             submitted = true;

@@ -293,6 +293,7 @@
     </div>
   </div>
 
+  <script src="../../assets/grammar-grading.js"></script>
   <script>
     /* =========================================================
        1. GLOBAL STATE & UNIFIED QUESTION DATABASE
@@ -549,9 +550,9 @@
         id: "q25",
         part: "E",
         number: "3",
-        wrongSentence: "The cheetah is the fast animal.",
-        canonicalAnswer: "The cheetah is the fastest animal.",
-        acceptedAnswers: ["The cheetah is the fastest animal.", "The cheetah is the fastest animal"],
+        wrongSentence: "The cheetah is the fast land animal.",
+        canonicalAnswer: "The cheetah is the fastest land animal.",
+        acceptedAnswers: ["The cheetah is the fastest land animal."],
         explanation: "Sau 'the' trong ngữ cảnh so sánh nhất của cả loài phải dùng dạng so sánh nhất 'fastest' thay vì tính từ gốc 'fast'."
       },
       {
@@ -576,10 +577,10 @@
         id: "q28",
         part: "E",
         number: "6",
-        wrongSentence: "The elephant is largest animal.",
-        canonicalAnswer: "The elephant is the largest animal.",
-        acceptedAnswers: ["The elephant is the largest animal.", "The elephant is the largest animal"],
-        explanation: "So sánh nhất bắt buộc phải có mạo từ 'the' đứng trước ➔ 'the largest animal'."
+        wrongSentence: "The elephant is largest land animal.",
+        canonicalAnswer: "The elephant is the largest land animal.",
+        acceptedAnswers: ["The elephant is the largest land animal."],
+        explanation: "So sánh nhất bắt buộc phải có mạo từ 'the' đứng trước ➔ 'the largest land animal'."
       }
     ];
 
@@ -837,26 +838,7 @@
        6. STRING NORMALIZATION & CONTRACTION HANDLING
        ========================================================= */
     function normalizeText(text) {
-      if (!text) return "";
-      let str = text.trim().toLowerCase();
-      // Unify curly apostrophes
-      str = str.replace(/[’‘]/g, "'");
-      // Normalize common English contractions
-      str = str.replace(/\baren't\b/g, "are not")
-               .replace(/\bisn't\b/g, "is not")
-               .replace(/\bdon't\b/g, "do not")
-               .replace(/\bdoesn't\b/g, "does not")
-               .replace(/\bdidn't\b/g, "did not")
-               .replace(/\bcan't\b/g, "cannot")
-               .replace(/\bwon't\b/g, "will not")
-               .replace(/\bwasn't\b/g, "was not")
-               .replace(/\bweren't\b/g, "were not")
-               .replace(/\bhaven't\b/g, "have not")
-               .replace(/\bhasn't\b/g, "has not");
-      // Remove trailing period if present for flexible matching
-      str = str.replace(/\s+/g, " ");
-      str = str.replace(/\s*([.?!])$/, "");
-      return str.trim();
+        return HTGrammar.normalize(text, { contractions: "be", comma: true });
     }
 
     function getUserAnswer(q) {
@@ -970,7 +952,7 @@
           if (card) {
             card.classList.add("bg-rose-50/70", "border-rose-300");
           }
-          const displayUser = userRaw === "" ? "<em>(Chưa làm)</em>" : userRaw;
+          const displayUser = userRaw === "" ? "<em>(Chưa làm)</em>" : HTGrammar.escapeHtml(userRaw);
           if (feedback) {
             feedback.classList.remove("hidden");
             feedback.innerHTML = `

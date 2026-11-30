@@ -158,6 +158,7 @@
         </div>
     </footer>
 
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         // STRICT RULE: Global Word Order Mode selection applied ONCE for the entire worksheet
         const wordOrderMode = Math.random() < 0.5 ? "click" : "type";
@@ -443,13 +444,7 @@
         }
 
         function cleanText(str) {
-            if (!str) return "";
-            return str
-                .trim()
-                .toLowerCase()
-                .replace(/\s+/g, ' ')
-                .replace(/\s*([?.!,])\s*/g, '$1')
-                .trim();
+            return HTGrammar.normalize(str);
         }
 
         function initWorksheet() {
@@ -532,13 +527,13 @@
                     userSentence = document.getElementById(`input_${item.id}`).value;
                 }
 
-                if (cleanText(userSentence) === cleanText(item.correct)) {
+                if (HTGrammar.matches(userSentence, item.correct)) {
                     score++;
                     fb.className = "mt-2 p-2 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-xs";
                     fb.innerHTML = `✅ Chính xác! <strong>${item.correct}</strong><br><span class="text-slate-600">${item.hint}</span>`;
                 } else {
                     fb.className = "mt-2 p-2 bg-red-50 border border-red-200 text-red-800 rounded-lg text-xs";
-                    fb.innerHTML = `❌ Sai. Đáp án đúng: <strong>${item.correct}</strong><br><span class="text-slate-600">${item.hint}</span>`;
+                    fb.innerHTML = `❌ Sai. Đáp án đúng: <strong>${item.correct}</strong><br><span class="text-slate-600">${item.hint}</span>${HTGrammar.feedback(userSentence, item.correct)}`;
                 }
             });
 
@@ -556,13 +551,13 @@
                     userSentence = document.getElementById(`input_${item.id}`).value;
                 }
 
-                if (cleanText(userSentence) === cleanText(item.correct)) {
+                if (HTGrammar.matches(userSentence, item.correct)) {
                     score++;
                     fb.className = "mt-2 p-2 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-xs";
                     fb.innerHTML = `✅ Chính xác! <strong>${item.correct}</strong><br><span class="text-slate-600">${item.hint}</span>`;
                 } else {
                     fb.className = "mt-2 p-2 bg-red-50 border border-red-200 text-red-800 rounded-lg text-xs";
-                    fb.innerHTML = `❌ Sai. Đáp án đúng: <strong>${item.correct}</strong><br><span class="text-slate-600">${item.hint}</span>`;
+                    fb.innerHTML = `❌ Sai. Đáp án đúng: <strong>${item.correct}</strong><br><span class="text-slate-600">${item.hint}</span>${HTGrammar.feedback(userSentence, item.correct)}`;
                 }
             });
 

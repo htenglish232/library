@@ -1011,6 +1011,7 @@
   </div>
 </div>
 
+<script src="../../assets/grammar-grading.js"></script>
 <script>
   let submitted = false;
   const TOTAL_QUESTIONS = 32;
@@ -1104,7 +1105,7 @@
     q15: {
       type: "text",
       canonical: "No, it can't.",
-      accepted: ["no it cant", "no, it cant", "no, it can't", "no it cannot", "no, it cannot", "no, it can't.", "no, it cannot."],
+      accepted: ["No, it can't.", "No, it cannot."],
       explanation: "Câu hỏi 'Can the frog fly?' ➔ Trả lời phủ định: 'No, it can't.' (hoặc 'No, it cannot.')."
     },
     q16: {
@@ -1122,7 +1123,7 @@
     q18: {
       type: "text",
       canonical: "No, you may not.",
-      accepted: ["no you may not", "no, you may not", "no, you may not.", "no you cant", "no, you can't", "no, you cannot", "no, you can't."],
+      accepted: ["No, you may not.", "No, you can't.", "No, you cannot."],
       explanation: "Ghế vừa sơn còn ướt 'It is wet' ➔ Từ chối: 'No, you may not.' (hoặc 'No, you can't.'). Chú ý: 'may not' không viết tắt."
     },
     q19: {
@@ -1198,13 +1199,13 @@
     q28: {
       type: "text",
       canonical: "May I borrow your eraser?",
-      accepted: ["May I borrow your eraser?", "may i borrow your eraser?", "May I borrow your eraser", "may i borrow your eraser"],
+      accepted: ["May I borrow your eraser?", "may i borrow your eraser?"],
       explanation: "Sau May dùng động từ nguyên thể 'borrow' (không thêm 's'): 'May I borrow your eraser?'"
     },
     q29: {
       type: "text",
       canonical: "Can I drink some water?",
-      accepted: ["Can I drink some water?", "can i drink some water?", "Can I drink some water", "can i drink some water"],
+      accepted: ["Can I drink some water?", "can i drink some water?"],
       explanation: "Sau Can dùng động từ nguyên thể 'drink' (không thêm 's'): 'Can I drink some water?'"
     },
     q30: {
@@ -1249,25 +1250,7 @@
   }
 
   function normalizeString(str) {
-    if (!str) return "";
-    let s = str.trim().toLowerCase();
-    // Normalize curved apostrophes
-    s = s.replace(/’/g, "'");
-    // Normalize spaces
-    s = s.replace(/\s+/g, " ");
-    // Remove space before punctuation
-    s = s.replace(/\s+([?.!,])/g, "$1");
-    // Standardize common contractions
-    s = s.replace(/\bcan not\b/g, "cannot");
-    s = s.replace(/\bcan\'t\b/g, "cannot");
-    s = s.replace(/\bshould not\b/g, "shouldn't");
-    s = s.replace(/\baren\'t\b/g, "are not");
-    s = s.replace(/\bisn\'t\b/g, "is not");
-    s = s.replace(/\bdon\'t\b/g, "do not");
-    s = s.replace(/\bdoesn\'t\b/g, "does not");
-    // Remove trailing period for flexible matching if not critical
-    s = s.replace(/\.$/, "");
-    return s.trim();
+      return HTGrammar.normalize(str, { contractions: true, comma: true });
   }
 
   function initWordOrderSection() {
@@ -1485,7 +1468,7 @@
       // Display Explanation in Vietnamese
       if (expBox) {
         expBox.className = "explanation-box show " + (isCorrect ? "correct-box" : "incorrect-box");
-        const displayUser = userAns === "" ? "<em>(Chưa trả lời)</em>" : userAns;
+        const displayUser = userAns === "" ? "<em>(Chưa trả lời)</em>" : HTGrammar.escapeHtml(userAns);
         const expectedDisplay = q.correct || q.canonical;
 
         if (isCorrect) {
@@ -1499,6 +1482,7 @@
             <div class="exp-label">❌ Chưa chính xác</div>
             <div><strong>Em đã chọn/nhập:</strong> ${displayUser}</div>
             <div><strong>Đáp án đúng:</strong> <span style="color:#16a34a; font-weight:700;">${expectedDisplay}</span></div>
+            <div>${HTGrammar.escapeHtml(HTGrammar.reason(userAns, [expectedDisplay, ...(q.accepted || [])], { contractions: true, comma: true }))}</div>
             <div style="margin-top:4px; font-size:0.9rem; color:#991b1b;"><strong>Giải thích:</strong> ${q.explanation}</div>
           `;
         }

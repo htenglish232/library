@@ -740,6 +740,7 @@
     </div>
   </div>
 
+  <script src="../../assets/grammar-grading.js"></script>
   <script>
     // TOTAL_QUESTIONS = 26
     const TOTAL_QUESTIONS = 26;
@@ -1005,7 +1006,7 @@
       {
         id: "q25",
         section: "E",
-        incorrectSentence: "She is going to not go to a concert.",
+        incorrectSentence: "She not going to go to a concert.",
         type: "text",
         canonicalAnswer: "She is not going to go to a concert.",
         acceptedAnswers: [
@@ -1013,7 +1014,7 @@
           "She isn't going to go to a concert.",
           "She's not going to go to a concert."
         ],
-        explanation: "Từ 'not' phải đứng sau to be 'is' chứ không đứng sau 'going to': 'is not going to go'."
+        explanation: "Sau 'She' cần động từ 'is'. Mẫu phủ định là 'She is not going to' + động từ nguyên thể 'go'."
       },
       {
         id: "q26",
@@ -1043,26 +1044,7 @@
 
     // Normalizing text helper
     function normalizeAnswer(str) {
-      if (!str) return "";
-      let s = str.trim().toLowerCase();
-      // Replace curly apostrophes
-      s = s.replace(/’/g, "'");
-      // Remove trailing dot for flexible comparison if needed
-      s = s.replace(/\.+$/, "");
-      // Normalize multiple spaces
-      s = s.replace(/\s+/g, " ");
-      // Normalize common contractions
-      s = s.replace(/\bare not\b/g, "aren't")
-           .replace(/\bis not\b/g, "isn't")
-           .replace(/\bdo not\b/g, "don't")
-           .replace(/\bdoes not\b/g, "doesn't")
-           .replace(/\bcannot\b/g, "can't")
-           .replace(/\bwe are\b/g, "we're")
-           .replace(/\bthey are\b/g, "they're")
-           .replace(/\bhe is\b/g, "he's")
-           .replace(/\bshe is\b/g, "she's")
-           .replace(/\bi am\b/g, "i'm");
-      return s.trim();
+        return HTGrammar.normalize(str, { contractions: "be" });
     }
 
     // Helper to safely escape HTML attributes
@@ -1382,7 +1364,7 @@
           card.classList.add("is-correct");
           corrBox.className = "correction-box correct show";
           corrBox.innerHTML = `
-            <div class="correction-line"><strong>Câu trả lời của em:</strong> ${userAns || "Chưa làm"} ✅</div>
+            <div class="correction-line"><strong>Câu trả lời của em:</strong> ${HTGrammar.escapeHtml(userAns || "Chưa làm")} ✅</div>
             <div class="explain-text"><strong>Giải thích:</strong> ${q.explanation}</div>
           `;
         } else {
@@ -1390,7 +1372,7 @@
           corrBox.className = "correction-box incorrect show";
           const displayAns = userAns.trim().length > 0 ? userAns : "Chưa làm";
           corrBox.innerHTML = `
-            <div class="correction-line"><strong>Câu trả lời của em:</strong> ${displayAns} ❌</div>
+            <div class="correction-line"><strong>Câu trả lời của em:</strong> ${HTGrammar.escapeHtml(displayAns)} ❌</div>
             <div class="correction-line"><strong>Đáp án đúng:</strong> ${q.canonicalAnswer || q.correctAnswer} ✅</div>
             <div class="explain-text"><strong>Giải thích:</strong> ${q.explanation}</div>
           `;

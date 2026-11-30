@@ -645,6 +645,7 @@
         </div>
     </div>
 
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         /* Global State Variables */
         let submitted = false;
@@ -696,10 +697,10 @@
             "D6": { section: "D", type: "d_group", q1: ["are"], q2: ["running"], ans: ["yes, they are.", "yes, they are", "yes they are"], displayQ: "Are ... running", displayAns: "Yes, they are.", exp: "Câu hỏi: 'Are the children running?' - Đáp với Yes: 'Yes, they are.'" },
 
             // Section E: Read and Correct
-            "E2": { section: "E", type: "text", valid: ["is she brushing her hair?", "is she brushing her hair"], display: "Is she brushing her hair?", exp: "Chủ ngữ 'she' đi với 'Is' (không dùng 'Are')." },
-            "E3": { section: "E", type: "text", valid: ["is he painting a picture?", "is he painting a picture"], display: "Is he painting a picture?", exp: "Thì hiện tại tiếp diễn cần dạng V-ing ('painting', không dùng 'paint')." },
-            "E4": { section: "E", type: "text", valid: ["is the parrot talking? yes, it is.", "is the parrot talking? yes, it is", "is the parrot talking?"], display: "Is the parrot talking? Yes, it is.", exp: "Chủ ngữ 'the parrot' là danh từ số ít nên dùng 'Is'." },
-            "E5": { section: "E", type: "text", valid: ["are they flying? no, they aren't.", "are they flying? no, they aren't", "are they flying? no, they are not.", "are they flying?"], display: "Are they flying? No, they aren't.", exp: "Động từ 'fly' cần thêm 'ing' thành 'flying'." },
+            "E2": { section: "E", type: "text", valid: ["is she brushing her hair?"], display: "Is she brushing her hair?", exp: "Chủ ngữ 'she' đi với 'Is' (không dùng 'Are')." },
+            "E3": { section: "E", type: "text", valid: ["is he painting a picture?"], display: "Is he painting a picture?", exp: "Thì hiện tại tiếp diễn cần dạng V-ing ('painting', không dùng 'paint')." },
+            "E4": { section: "E", type: "text", valid: ["is the parrot talking? yes, it is.", "is the parrot talking? yes, it is"], display: "Is the parrot talking? Yes, it is.", exp: "Chủ ngữ 'the parrot' là danh từ số ít nên dùng 'Is'." },
+            "E5": { section: "E", type: "text", valid: ["are they flying? no, they aren't.", "are they flying? no, they aren't", "are they flying? no, they are not."], display: "Are they flying? No, they aren't.", exp: "Động từ 'fly' cần thêm 'ing' thành 'flying'." },
             "E6": { section: "E", type: "text", valid: ["are you running? yes, i am.", "are you running? yes, i am", "are you running? yes i am"], display: "Are you running? Yes, I am.", exp: "Đại từ 'I' đi với 'am' trong câu trả lời đồng tình ('Yes, I am.')." }
         };
 
@@ -841,13 +842,7 @@
         }
 
         function normalizeStr(str) {
-            if (!str) return "";
-            return str
-                .toLowerCase()
-                .replace(/[’‘`]/g, "'")
-                .replace(/\s+/g, ' ')
-                .replace(/\s*([?.!,])\s*/g, '$1')
-                .trim();
+            return HTGrammar.normalize(str, { comma: true });
         }
 
         function checkUnansweredQuestions() {
@@ -996,7 +991,7 @@
                     const userDisplay = isUnanswered ? "Chưa làm" : `${rawBe || '...'} / ${rawV || '...'}`;
                     fb.innerHTML = `
                         <div><strong>Chưa đúng ❌</strong></div>
-                        <div class="mt-1">Câu trả lời của em: <em>${userDisplay}</em></div>
+                        <div class="mt-1">Câu trả lời của em: <em>${HTGrammar.escapeHtml(userDisplay)}</em></div>
                         <div>Đáp án đúng: <strong>${meta.display}</strong></div>
                         <div class="mt-1 text-slate-700">${meta.exp}</div>
                     `;
@@ -1016,8 +1011,7 @@
 
                 const rawVal = input.value.trim();
                 const isUnanswered = !rawVal;
-                const userNorm = normalizeStr(rawVal);
-                const isCorrect = meta.valid.some(v => normalizeStr(v) === userNorm);
+                const isCorrect = HTGrammar.matches(rawVal, meta.valid, { contractions: "be", comma: true });
 
                 input.disabled = true;
 
@@ -1032,8 +1026,9 @@
                     const userDisplay = isUnanswered ? "Chưa làm" : rawVal;
                     fb.innerHTML = `
                         <div><strong>Chưa đúng ❌</strong></div>
-                        <div class="mt-1">Câu trả lời của em: <em>${userDisplay}</em></div>
+                        <div class="mt-1">Câu trả lời của em: <em>${HTGrammar.escapeHtml(userDisplay)}</em></div>
                         <div>Đáp án đúng: <strong>${meta.display}</strong></div>
+                        <div>${HTGrammar.escapeHtml(HTGrammar.reason(rawVal, meta.valid, { contractions: "be", comma: true }))}</div>
                         <div class="mt-1 text-slate-700">${meta.exp}</div>
                     `;
                 }
@@ -1066,7 +1061,7 @@
                         const userDisplay = isUnanswered ? "Chưa làm" : (userSentence || "Chưa sắp xếp xong");
                         fb.innerHTML = `
                             <div><strong>Chưa đúng ❌</strong></div>
-                            <div class="mt-1">Câu của em: <em>${userDisplay}</em></div>
+                            <div class="mt-1">Câu của em: <em>${HTGrammar.escapeHtml(userDisplay)}</em></div>
                             <div>Đáp án đúng: <strong>${meta.answer}</strong></div>
                             <div class="mt-1 text-slate-700">${meta.exp}</div>
                         `;
@@ -1102,8 +1097,9 @@
                         const userDisplay = isUnanswered ? "Chưa làm" : rawVal;
                         fb.innerHTML = `
                             <div><strong>Chưa đúng ❌</strong></div>
-                            <div class="mt-1">Em viết: <em>${userDisplay}</em></div>
+                            <div class="mt-1">Em viết: <em>${HTGrammar.escapeHtml(userDisplay)}</em></div>
                             <div>Đáp án đúng: <strong>${meta.answer}</strong></div>
+                        <div>${HTGrammar.escapeHtml(HTGrammar.reason(rawVal, meta.answer, { contractions: "be", comma: true }))}</div>
                             <div class="mt-1 text-slate-700">${meta.exp}</div>
                         `;
                     }
@@ -1130,11 +1126,11 @@
 
                 const userQ1 = normalizeStr(rawQ1);
                 const userQ2 = normalizeStr(rawQ2);
-                const userAns = normalizeStr(rawAns);
+
 
                 const isQ1Ok = meta.q1.includes(userQ1);
                 const isQ2Ok = meta.q2.includes(userQ2);
-                const isAnsOk = meta.ans.some(a => normalizeStr(a) === userAns);
+                const isAnsOk = HTGrammar.matches(rawAns, meta.ans, { contractions: "be", comma: true });
 
                 q1Input.disabled = true;
                 q2Input.disabled = true;
@@ -1151,7 +1147,7 @@
                     const userDisplay = isUnanswered ? "Chưa làm" : `${rawQ1 || '...'} / ${rawQ2 || '...'} | Đáp: ${rawAns || '...'}`;
                     fb.innerHTML = `
                         <div><strong>Chưa đúng ❌</strong></div>
-                        <div class="mt-1">Em viết: <em>${userDisplay}</em></div>
+                        <div class="mt-1">Em viết: <em>${HTGrammar.escapeHtml(userDisplay)}</em></div>
                         <div class="mt-0.5">Phần câu hỏi: <strong>${meta.displayQ}</strong></div>
                         <div>Phần câu trả lời: <strong>${meta.displayAns}</strong></div>
                         <div class="mt-1 text-slate-700">${meta.exp}</div>
@@ -1172,8 +1168,7 @@
 
                 const rawVal = input.value.trim();
                 const isUnanswered = !rawVal;
-                const userNorm = normalizeStr(rawVal);
-                const isCorrect = meta.valid.some(v => normalizeStr(v) === userNorm);
+                const isCorrect = HTGrammar.matches(rawVal, meta.valid, { contractions: "be", comma: true });
 
                 input.disabled = true;
 
@@ -1188,8 +1183,9 @@
                     const userDisplay = isUnanswered ? "Chưa làm" : rawVal;
                     fb.innerHTML = `
                         <div><strong>Chưa đúng ❌</strong></div>
-                        <div class="mt-1">Em viết: <em>${userDisplay}</em></div>
+                        <div class="mt-1">Em viết: <em>${HTGrammar.escapeHtml(userDisplay)}</em></div>
                         <div>Đáp án đúng: <strong>${meta.display}</strong></div>
+                        <div>${HTGrammar.escapeHtml(HTGrammar.reason(rawVal, meta.valid, { contractions: "be", comma: true }))}</div>
                         <div class="mt-1 text-slate-700">${meta.exp}</div>
                     `;
                 }

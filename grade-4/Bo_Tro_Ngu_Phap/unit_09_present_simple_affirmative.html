@@ -836,6 +836,7 @@
     </div>
 
     <!-- JavaScript Logic -->
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         // Global state flags
         let submitted = false;
@@ -998,11 +999,7 @@
 
         // Text Normalization for Grading (trim spaces, ignore capitalization differences, fix punctuation spacing)
         function normalizeText(str) {
-            if (!str) return "";
-            return str.trim()
-                .toLowerCase()
-                .replace(/\s+/g, ' ')
-                .replace(/\s+([.,!?])/g, '$1');
+            return HTGrammar.normalize(str);
         }
 
         // Grading Logic
@@ -1047,7 +1044,7 @@
                     partAAllCorrect = false;
                     el.style.borderColor = "var(--error-color)";
                     el.style.backgroundColor = "var(--error-bg)";
-                    partAFeedbackHTML += `• ❌ Ô [${item.ans}]: Em gõ "<em>${el.value || 'chưa gõ'}</em>". Đáp án đúng: <strong>${item.ans}</strong>. (${item.exp})<br>`;
+                    partAFeedbackHTML += `• ❌ Ô [${item.ans}]: Em gõ "<em>${HTGrammar.escapeHtml(el.value || 'chưa gõ')}</em>". Đáp án đúng: <strong>${item.ans}</strong>. (${item.exp})<br>`;
                 }
                 el.disabled = true;
             });
@@ -1116,7 +1113,7 @@
                 } else {
                     inputEl.style.borderColor = "var(--error-color)";
                     fbEl.className = "feedback-box incorrect";
-                    fbEl.innerHTML = `❌ Em điền: "<strong>${inputEl.value || 'bỏ trống'}</strong>".<br>Đáp án đúng: <strong>${item.ans}</strong>.<br><div class="explanation-text">💡 Giải thích: ${item.exp}</div>`;
+                    fbEl.innerHTML = `❌ Em điền: "<strong>${HTGrammar.escapeHtml(inputEl.value || 'bỏ trống')}</strong>".<br>Đáp án đúng: <strong>${item.ans}</strong>.<br><div class="explanation-text">💡 Giải thích: ${item.exp}</div>`;
                 }
             });
 
@@ -1149,7 +1146,7 @@
                 } else {
                     inputEl.style.borderColor = "var(--error-color)";
                     fbEl.className = "feedback-box incorrect";
-                    fbEl.innerHTML = `❌ Em viết: "<strong>${inputEl.value || 'bỏ trống'}</strong>".<br>Đáp án đúng: <strong>${item.ans}</strong>.<br><div class="explanation-text">💡 Giải thích: ${item.exp}</div>`;
+                    fbEl.innerHTML = `❌ Em viết: "<strong>${HTGrammar.escapeHtml(inputEl.value || 'bỏ trống')}</strong>".<br>Đáp án đúng: <strong>${item.ans}</strong>.<br><div class="explanation-text">💡 Giải thích: ${item.exp}</div>`;
                 }
             });
 
@@ -1184,7 +1181,7 @@
                     fbEl.innerHTML = `✅ Chính xác!`;
                 } else {
                     fbEl.className = "feedback-box incorrect";
-                    fbEl.innerHTML = `❌ Em xếp: "<strong>${userSentence || 'chưa hoàn thành'}</strong>".<br>Đáp án đúng: <strong>${q.answer}</strong>.<br><div class="explanation-text">💡 Giải thích: ${q.explanation}</div>`;
+                    fbEl.innerHTML = `❌ Em xếp: "<strong>${HTGrammar.escapeHtml(userSentence || 'chưa hoàn thành')}</strong>".<br>Đáp án đúng: <strong>${q.answer}</strong>.<br><div class="explanation-text">💡 Giải thích: ${q.explanation}</div>`;
                 }
             });
 

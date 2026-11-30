@@ -1170,6 +1170,7 @@
     </div>
   </div>
 
+  <script src="../../assets/grammar-grading.js"></script>
   <script>
     let submitted = false;
 
@@ -1192,8 +1193,7 @@
 
     // String normalization helper
     function cleanStr(str) {
-      if (!str) return '';
-      return str.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.,?!]/g, '');
+        return HTGrammar.normalize(str);
     }
 
     function submitWorksheet() {
@@ -1286,7 +1286,7 @@
         { id: 2, q: 'Were', a1: 'Yes', a2: 'I', a3: 'was', exp: "Gợi ý Yes -> Trả lời Yes, I was." },
         { id: 3, q: 'Were', a1: 'No', a2: 'they', a3: "weren't", exp: "Gợi ý No -> Trả lời No, they weren't." },
         { id: 4, q: 'Was', a1: 'Yes', a2: 'it', a3: 'was', exp: "Gợi ý Yes -> Trả lời Yes, it was." },
-        { id: 5, q: 'Were', a1: 'Yes', a2: ['we', 'I'], a3: ['were', 'was'], exp: "Gợi ý Yes -> Trả lời Yes, we were (hoặc Yes, I was)." },
+        { id: 5, q: 'Were', a1: 'Yes', a2: 'we', a3: 'were', alternate: ['I', 'was'], exp: "Gợi ý Yes -> Trả lời Yes, we were (hoặc Yes, I was)." },
         { id: 6, q: 'Was', a1: 'No', a2: 'she', a3: "wasn't", exp: "Gợi ý No -> Trả lời No, she wasn't." }
       ];
 
@@ -1299,19 +1299,21 @@
         fb.style.display = 'block';
 
         const qRight = vQ === item.q;
-        const a1Right = Array.isArray(item.a1) ? item.a1.includes(vA1) : vA1 === item.a1;
-        const a2Right = Array.isArray(item.a2) ? item.a2.includes(vA2) : vA2 === item.a2;
-        const a3Right = Array.isArray(item.a3) ? item.a3.includes(vA3) : vA3 === item.a3;
+        const a1Right = vA1 === item.a1;
+        const replyRight = [[item.a2, item.a3], item.alternate].some(
+          pair => pair && vA2 === pair[0] && vA3 === pair[1]
+        );
 
-        if (qRight && a1Right && a2Right && a3Right) {
+        if (qRight && a1Right && replyRight) {
           score++;
           fb.className = 'feedback-box correct';
           fb.innerHTML = `<div class="explain-title">✅ Chính xác! (+1 điểm)</div>
                           <div><strong>Giải thích:</strong> ${item.exp}</div>`;
         } else {
           fb.className = 'feedback-box incorrect';
-          const correctText = `${item.q} ... ? -> ${Array.isArray(item.a1)?item.a1[0]:item.a1}, ${Array.isArray(item.a2)?item.a2[0]:item.a2} ${Array.isArray(item.a3)?item.a3[0]:item.a3}.`;
+          const correctText = `${item.q} ... ? → ${item.a1}, ${item.a2} ${item.a3}.`;
           fb.innerHTML = `<div class="explain-title">❌ Chưa chính xác</div>
+                          <div><strong>Em chọn:</strong> ${HTGrammar.escapeHtml(vQ || '___')} ... ? → ${HTGrammar.escapeHtml([vA1, vA2, vA3].map(value => value || '___').join(' '))}</div>
                           <div><strong>Đáp án đúng:</strong> ${correctText}</div>
                           <div><strong>Giải thích:</strong> ${item.exp}</div>`;
         }
@@ -1320,15 +1322,16 @@
       // -------------------------------------------------------------
       // PART D GRADING (5 unscramble items)
       const partD_Key = [
-        { id: 2, key: "was it sunny this morning", exp: "Cấu trúc: Was + it + tính từ (sunny) + trạng ngữ (this morning)?" },
-        { id: 3, key: "were they at the zoo last weekend", exp: "Cấu trúc: Were + they + địa điểm (at the zoo) + thời gian (last weekend)?" },
-        { id: 4, key: "were there many students in the classroom", exp: "Cấu trúc: Were there + many students + in the classroom?" },
-        { id: 5, key: "was there any soup in the bowl", exp: "Cấu trúc: Was there + any soup + in the bowl?" },
-        { id: 6, key: "was she at the theater last night", exp: "Cấu trúc: Was + she + địa điểm (at the theater) + thời gian (last night)?" }
+        { id: 2, key: "was it sunny this morning?", exp: "Cấu trúc: Was + it + tính từ (sunny) + trạng ngữ (this morning)?" },
+        { id: 3, key: "were they at the zoo last weekend?", exp: "Cấu trúc: Were + they + địa điểm (at the zoo) + thời gian (last weekend)?" },
+        { id: 4, key: "were there many students in the classroom?", exp: "Cấu trúc: Were there + many students + in the classroom?" },
+        { id: 5, key: "was there any soup in the bowl?", exp: "Cấu trúc: Was there + any soup + in the bowl?" },
+        { id: 6, key: "was she at the theater last night?", exp: "Cấu trúc: Was + she + địa điểm (at the theater) + thời gian (last night)?" }
       ];
 
       partD_Key.forEach(item => {
-        const userVal = cleanStr(document.getElementById(`ans-D${item.id}`).value);
+        const rawAnswer = document.getElementById(`ans-D${item.id}`).value;
+        const userVal = cleanStr(rawAnswer);
         const fb = document.getElementById(`fb-partD-${item.id}`);
         fb.style.display = 'block';
 
@@ -1340,7 +1343,8 @@
         } else {
           fb.className = 'feedback-box incorrect';
           fb.innerHTML = `<div class="explain-title">❌ Chưa chính xác</div>
-                          <div><strong>Đáp án đúng:</strong> ${item.key.charAt(0).toUpperCase() + item.key.slice(1)}?</div>
+                          <div><strong>Đáp án đúng:</strong> ${item.key.charAt(0).toUpperCase() + item.key.slice(1)}</div>
+                          ${HTGrammar.feedback(rawAnswer, item.key)}
                           <div><strong>Giải thích:</strong> ${item.exp}</div>`;
         }
       });
@@ -1348,15 +1352,16 @@
       // -------------------------------------------------------------
       // PART E GRADING (5 error correction items)
       const partE_Key = [
-        { id: 2, keys: ["were you at school this morning"], exp: "Chủ ngữ là 'you' nên phải đổi 'Was' thành 'Were'." },
-        { id: 3, keys: ["were they at the party yesterday"], exp: "Trạng từ 'yesterday' ở quá khứ nên phải đổi hiện tại 'Are' thành quá khứ 'Were'." },
-        { id: 4, keys: ["was it rainy last weekend"], exp: "'rainy' là tính từ nên câu hỏi quá khứ dùng động từ to be 'Was it...', không dùng trợ động từ 'Does'." },
-        { id: 5, keys: ["was your sister at work last night"], exp: "'your sister' là chủ ngữ số ít (she) và 'last night' là quá khứ nên đổi 'Is' thành 'Was'." },
-        { id: 6, keys: ["were there many cars"], exp: "Đây là câu hỏi nghi vấn với 'there' nên phải đảo động từ to be lên trước: 'Were there...?'" }
+        { id: 2, keys: ["were you at school this morning?"], exp: "Chủ ngữ là 'you' nên phải đổi 'Was' thành 'Were'." },
+        { id: 3, keys: ["were they at the party yesterday?"], exp: "Trạng từ 'yesterday' ở quá khứ nên phải đổi hiện tại 'Are' thành quá khứ 'Were'." },
+        { id: 4, keys: ["was it rainy last weekend?"], exp: "'rainy' là tính từ nên câu hỏi quá khứ dùng động từ to be 'Was it...', không dùng trợ động từ 'Does'." },
+        { id: 5, keys: ["was your sister at work last night?"], exp: "'your sister' là chủ ngữ số ít (she) và 'last night' là quá khứ nên đổi 'Is' thành 'Was'." },
+        { id: 6, keys: ["were there many cars?"], exp: "Đây là câu hỏi nghi vấn với 'there' nên phải đảo động từ to be lên trước: 'Were there...?'" }
       ];
 
       partE_Key.forEach(item => {
-        const userVal = cleanStr(document.getElementById(`ans-E${item.id}`).value);
+        const rawAnswer = document.getElementById(`ans-E${item.id}`).value;
+        const userVal = cleanStr(rawAnswer);
         const fb = document.getElementById(`fb-partE-${item.id}`);
         fb.style.display = 'block';
 
@@ -1369,7 +1374,8 @@
           fb.className = 'feedback-box incorrect';
           const mainKey = item.keys[0];
           fb.innerHTML = `<div class="explain-title">❌ Chưa chính xác</div>
-                          <div><strong>Đáp án đúng:</strong> ${mainKey.charAt(0).toUpperCase() + mainKey.slice(1)}?</div>
+                          <div><strong>Đáp án đúng:</strong> ${mainKey.charAt(0).toUpperCase() + mainKey.slice(1)}</div>
+                          ${HTGrammar.feedback(rawAnswer, item.keys)}
                           <div><strong>Giải thích:</strong> ${item.exp}</div>`;
         }
       });

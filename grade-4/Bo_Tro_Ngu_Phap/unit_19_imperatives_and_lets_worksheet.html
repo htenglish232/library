@@ -266,6 +266,7 @@
     </div>
   </div>
 
+  <script src="../../assets/grammar-grading.js"></script>
   <script>
     /* =========================================================
        1. GLOBAL CONFIGURATION & DATA SOURCE OF TRUTH
@@ -608,23 +609,7 @@
        3. ANSWER NORMALIZATION LOGIC (CONTRACTIONS & PUNCTUATION)
        ========================================================= */
     function normalizeText(str) {
-      if (!str) return "";
-      let s = str.toString().trim().toLowerCase();
-      // Replace smart curly apostrophes with straight apostrophe
-      s = s.replace(/[\u2018\u2019]/g, "'");
-      // Remove punctuation at the end (dots, exclamation marks, question marks)
-      s = s.replace(/[.!?]+$/, "");
-      // Collapse multiple spaces
-      s = s.replace(/\s+/g, " ").trim();
-      
-      // Expand common contractions to standardize comparisons
-      s = s.replace(/\bdon't\b/g, "do not");
-      s = s.replace(/\blet's\b/g, "let us");
-      s = s.replace(/\bdoesn't\b/g, "does not");
-      s = s.replace(/\baren't\b/g, "are not");
-      s = s.replace(/\bisn't\b/g, "is not");
-      s = s.replace(/\bcan't\b/g, "cannot");
-      return s;
+        return HTGrammar.normalize(str, { contractions: true, comma: true, exclamation: true });
     }
 
     function isAnswerCorrect(studentInput, questionObj) {
@@ -1091,7 +1076,7 @@
             feedbackEl.classList.remove('hidden');
             feedbackEl.innerHTML = `
               <div class="p-3 bg-white rounded-xl border border-rose-200 text-xs sm:text-sm space-y-1 shadow-xs">
-                <div class="text-slate-600">Câu trả lời của em: <span class="font-bold text-rose-600">${displayStudentAns}</span> ❌</div>
+                <div class="text-slate-600">Câu trả lời của em: <span class="font-bold text-rose-600">${HTGrammar.escapeHtml(displayStudentAns)}</span> ❌</div>
                 <div class="text-slate-700">Đáp án đúng: <span class="font-bold text-emerald-700">${targetCorrect}</span> ✅</div>
                 <div class="text-slate-500 italic mt-1 bg-slate-50 p-2 rounded-lg border border-slate-100">
                   <strong>💡 Giải thích:</strong> ${q.explanation}

@@ -543,6 +543,7 @@
     </div>
   </div>
 
+  <script src="../../assets/grammar-grading.js"></script>
   <script>
     /* SINGLE SOURCE OF TRUTH: Answer Key and Verification Data */
     const QUESTIONS = [
@@ -938,27 +939,7 @@
     }
 
     function normalizeAnswer(str) {
-      if (!str) return "";
-      let s = str.trim().toLowerCase();
-      // Normalize single quotes
-      s = s.replace(/[’`]/g, "'");
-      // Contractions normalization
-      s = s.replace(/\baren't\b/g, "are not")
-           .replace(/\bisn't\b/g, "is not")
-           .replace(/\bdon't\b/g, "do not")
-           .replace(/\bdoesn't\b/g, "does not")
-           .replace(/\bdidn't\b/g, "did not")
-           .replace(/\bcan't\b/g, "cannot")
-           .replace(/\bwon't\b/g, "will not")
-           .replace(/\bwasn't\b/g, "was not")
-           .replace(/\bweren't\b/g, "were not");
-      // Multiple spaces
-      s = s.replace(/\s+/g, " ");
-      // Space before punctuation
-      s = s.replace(/\s+([.,?!])/g, "$1");
-      // Strip trailing period for flexible comparison
-      s = s.replace(/\.+$/, "");
-      return s;
+        return HTGrammar.normalize(str, { contractions: "be", comma: true });
     }
 
     function getUserAnswer(q) {
@@ -1060,7 +1041,7 @@
           }
           if (feedback) {
             feedback.className = "mt-2 p-2.5 rounded-lg bg-rose-50 text-rose-900 border border-rose-200 text-xs sm:text-sm space-y-1";
-            const displayUserAns = rawUserAns === "" ? "<span class='italic text-rose-500 font-semibold'>Chưa làm</span>" : `<span class='font-semibold'>${rawUserAns}</span>`;
+            const displayUserAns = rawUserAns === "" ? "<span class='italic text-rose-500 font-semibold'>Chưa làm</span>" : `<span class='font-semibold'>${HTGrammar.escapeHtml(rawUserAns)}</span>`;
             feedback.innerHTML = `
               <p>❌ <strong>Câu trả lời của em:</strong> ${displayUserAns}</p>
               <p>✅ <strong>Đáp án đúng:</strong> <span class="font-bold text-emerald-700">${q.correctAnswer}</span></p>

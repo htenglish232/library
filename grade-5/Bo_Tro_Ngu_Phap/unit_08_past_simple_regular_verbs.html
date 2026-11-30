@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -683,12 +684,7 @@
 
         // Helper to normalize strings (remove extra spaces, punctuation, lowercase)
         function normalizeText(str) {
-            if (!str) return '';
-            return str
-                .trim()
-                .toLowerCase()
-                .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "")
-                .replace(/\s+/g, " ");
+            return HTGrammar.normalize(str);
         }
 
         // ANSWER DATA & EXPLANATIONS IN VIETNAMESE
@@ -712,24 +708,24 @@
             secC_4: { answer: 'watched', phrase: 'watched a movie' },
             secC_5: { answer: 'cleaned', phrase: 'cleaned their room' },
             secC_6: { answer: 'studied', phrase: 'studied English' },
-            secC_7: { answer: 'practiced', phrase: 'practiced tennis' },
+            secC_7: { answer: 'practiced', alternate: 'practised', phrase: 'practiced tennis' },
             secC_8: { answer: 'visited', phrase: 'visited their grandmother' }
         };
 
         const answersD = {
-            secD_2: { full: 'They played the piano last week.', key: 'they played the piano last week' },
-            secD_3: { full: 'He watched TV last night.', key: 'he watched tv last night' },
-            secD_4: { full: 'We studied math yesterday.', key: 'we studied math yesterday' },
-            secD_5: { full: 'It moved its wings this morning.', key: 'it moved its wings this morning' },
-            secD_6: { full: 'She smiled at me this afternoon.', key: 'she smiled at me this afternoon' }
+            secD_2: { full: 'They played the piano last week.' },
+            secD_3: { full: 'He watched TV last night.' },
+            secD_4: { full: 'We studied math yesterday.' },
+            secD_5: { full: 'It moved its wings this morning.' },
+            secD_6: { full: 'She smiled at me this afternoon.' }
         };
 
         const answersE = {
-            secE_2: { full: 'You listened to music yesterday.', key: 'you listened to music yesterday', note: 'Lỗi sai: listend ➔ listened (phải thêm -ed vào listen)' },
-            secE_3: { full: 'He washed his car yesterday.', key: 'he washed his car yesterday', note: 'Lỗi sai: washd ➔ washed (phải thêm -ed vào wash)' },
-            secE_4: { full: 'We closed the windows last night.', key: 'we closed the windows last night', note: 'Lỗi sai: closeed ➔ closed (close đã có e nên chỉ thêm -d)' },
-            secE_5: { full: 'They played baseball last week.', key: 'they played baseball last week', note: 'Lỗi sai: plaied ➔ played (play có nguyên âm a trước y nên chỉ thêm -ed)' },
-            secE_6: { full: 'I danced on the stage last Sunday.', key: 'i danced on the stage last Sunday', note: 'Lỗi sai: danceed ➔ danced (dance đã có e nên chỉ thêm -d)' }
+            secE_2: { full: 'You listened to music yesterday.', note: 'Lỗi sai: listend ➔ listened (phải thêm -ed vào listen)' },
+            secE_3: { full: 'He washed his car yesterday.', note: 'Lỗi sai: washd ➔ washed (phải thêm -ed vào wash)' },
+            secE_4: { full: 'We closed the windows last night.', note: 'Lỗi sai: closeed ➔ closed (close đã có e nên chỉ thêm -d)' },
+            secE_5: { full: 'They played baseball last week.', note: 'Lỗi sai: plaied ➔ played (play có nguyên âm a trước y nên chỉ thêm -ed)' },
+            secE_6: { full: 'I danced on the stage last Sunday.', note: 'Lỗi sai: danceed ➔ danced (dance đã có e nên chỉ thêm -d)' }
         };
 
         function submitWorksheet() {
@@ -741,21 +737,25 @@
 
             // --- SECTION A GRADING ---
             // Helper to grade Section A inputs
+            const usedForms = new Set();
             const checkSecA = (inputId, targetCategory) => {
                 const el = document.getElementById(inputId);
                 const fb = document.getElementById('feedback_' + inputId);
                 const userVal = normalizeText(el.value);
                 const validList = answersA[targetCategory];
 
-                if (validList.includes(userVal)) {
+                const duplicate = usedForms.has(userVal);
+                if (validList.includes(userVal) && !duplicate) {
+                    usedForms.add(userVal);
                     score++;
                     el.classList.add('correct-bg');
-                    fb.innerHTML = `<span class="text-green-600 font-bold">✅ Đúng!</span> (${userVal})`;
+                    fb.innerHTML = `<span class="text-green-600 font-bold">✅ Đúng!</span> (${HTGrammar.escapeHtml(userVal)})`;
                 } else {
                     el.classList.add('wrong-bg');
                     const exampleAns = targetCategory === 'ed' ? 'cleaned / washed / played' :
                                        targetCategory === 'd' ? 'smiled / liked / closed' : 'cried / studied';
-                    fb.innerHTML = `<span class="text-red-500 font-bold">❌ Sai.</span> Em chọn: <i>${el.value || 'Trống'}</i>.<br><span class="text-slate-600">Đáp án gợi ý: <strong>${exampleAns}</strong></span>`;
+                    const message = duplicate ? 'Từ này đã được dùng ở một ô khác. ' : '';
+                    fb.innerHTML = `<span class="text-red-500 font-bold">❌ Sai.</span> Em chọn: <i>${HTGrammar.escapeHtml(el.value || 'Trống')}</i>.<br><span class="text-slate-600">${message}Đáp án gợi ý: <strong>${exampleAns}</strong></span>`;
                 }
             };
 
@@ -782,7 +782,7 @@
                     fb.innerHTML = `<span class="text-green-600 font-bold">✅ Chính xác!</span> (<span class="text-slate-600">${data.verb}</span>)`;
                 } else {
                     el.classList.add('wrong-bg');
-                    fb.innerHTML = `<span class="text-red-500 font-bold">❌ Sai.</span> Em chọn: <i>${el.value || 'Trống'}</i> ➔ Đáp án đúng: <strong class="text-green-700">${data.answer}</strong>.<br><span class="text-slate-600">Giải thích: ${data.rule}</span>`;
+                    fb.innerHTML = `<span class="text-red-500 font-bold">❌ Sai.</span> Em chọn: <i>${HTGrammar.escapeHtml(el.value || 'Trống')}</i> ➔ Đáp án đúng: <strong class="text-green-700">${data.answer}</strong>.<br><span class="text-slate-600">Giải thích: ${data.rule}</span>`;
                 }
             }
 
@@ -794,13 +794,13 @@
                 const userVal = normalizeText(el.value);
                 const data = answersC[id];
 
-                if (userVal === data.answer) {
+                if (HTGrammar.matches(userVal, [data.answer, data.alternate])) {
                     score++;
                     el.classList.add('correct-bg');
                     fb.innerHTML = `<span class="text-green-600 font-bold">✅ Chính xác!</span>`;
                 } else {
                     el.classList.add('wrong-bg');
-                    fb.innerHTML = `<span class="text-red-500 font-bold">❌ Sai.</span> Em chọn: <i>${el.value || 'Trống'}</i> ➔ Đáp án đúng: <strong class="text-green-700">${data.answer}</strong>`;
+                    fb.innerHTML = `<span class="text-red-500 font-bold">❌ Sai.</span> Em chọn: <i>${HTGrammar.escapeHtml(el.value || 'Trống')}</i> ➔ Đáp án đúng: <strong class="text-green-700">${data.answer}</strong>`;
                 }
             }
 
@@ -812,13 +812,13 @@
                 const userVal = normalizeText(el.value);
                 const data = answersD[id];
 
-                if (userVal === data.key) {
+                if (userVal === normalizeText(data.full)) {
                     score++;
                     el.classList.add('correct-bg');
                     fb.innerHTML = `<span class="text-green-600 font-bold">✅ Rất tốt!</span>`;
                 } else {
                     el.classList.add('wrong-bg');
-                    fb.innerHTML = `<span class="text-red-500 font-bold">❌ Chưa chính xác.</span><br>Em chọn: <i>${el.value || 'Trống'}</i><br>Đáp án chuẩn: <strong class="text-green-700">${data.full}</strong>`;
+                    fb.innerHTML = `<span class="text-red-500 font-bold">❌ Chưa chính xác.</span><br>Em chọn: <i>${HTGrammar.escapeHtml(el.value || 'Trống')}</i><br>Đáp án chuẩn: <strong class="text-green-700">${data.full}</strong>`;
                 }
             }
 
@@ -830,13 +830,13 @@
                 const userVal = normalizeText(el.value);
                 const data = answersE[id];
 
-                if (userVal === data.key) {
+                if (userVal === normalizeText(data.full)) {
                     score++;
                     el.classList.add('correct-bg');
                     fb.innerHTML = `<span class="text-green-600 font-bold">✅ Giỏi lắm!</span>`;
                 } else {
                     el.classList.add('wrong-bg');
-                    fb.innerHTML = `<span class="text-red-500 font-bold">❌ Sai lỗi chính tả/cấu trúc.</span><br>Em chọn: <i>${el.value || 'Trống'}</i><br>Đáp án đúng: <strong class="text-green-700">${data.full}</strong><br><span class="text-slate-600">${data.note}</span>`;
+                    fb.innerHTML = `<span class="text-red-500 font-bold">❌ Sai lỗi chính tả/cấu trúc.</span><br>Em chọn: <i>${HTGrammar.escapeHtml(el.value || 'Trống')}</i><br>Đáp án đúng: <strong class="text-green-700">${data.full}</strong><br><span class="text-slate-600">${data.note}</span>`;
                 }
             }
 
