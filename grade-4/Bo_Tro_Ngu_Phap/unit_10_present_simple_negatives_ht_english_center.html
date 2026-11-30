@@ -913,6 +913,7 @@
 </div>
 
 <!-- JAVASCRIPT LOGIC -->
+<script src="../../assets/grammar-grading.js"></script>
 <script>
     // Global worksheet state
     let submitted = false;
@@ -1092,13 +1093,7 @@
 
     // Helper for input string normalization
     function normalizeString(str) {
-        if (!str) return "";
-        return str
-            .trim()
-            .toLowerCase()
-            .replace(/\s+/g, ' ')
-            .replace(/\s+([.,!?])/g, '$1')
-            .replace(/[.]/g, '');
+        return HTGrammar.normalize(str, { contractions: true });
     }
 
     // Helper to match input against a single answer or array of accepted answers
@@ -1171,7 +1166,7 @@
                 fb.innerHTML = `✅ <strong>Chính xác!</strong>`;
             } else {
                 item.className = "question-item incorrect";
-                fb.innerHTML = `❌ <strong>Em điền:</strong> ${v1 || "..."} / ${v2 || "..."}<br>
+                fb.innerHTML = `❌ <strong>Em điền:</strong> ${HTGrammar.escapeHtml(v1 || "...")} / ${HTGrammar.escapeHtml(v2 || "...")}<br>
                                 ✅ <strong>Đáp án đúng:</strong> ${secB_Answers[key].d1} / ${secB_Answers[key].d2}<br>
                                 💡 <em>Mẫu câu đúng:</em> ${secB_Answers[key].exp}`;
             }
@@ -1198,7 +1193,7 @@
                 fb.innerHTML = `✅ <strong>Chính xác!</strong>`;
             } else {
                 item.className = "question-item incorrect";
-                fb.innerHTML = `❌ <strong>Em viết:</strong> ${userText || "chưa nhập"}<br>
+                fb.innerHTML = `❌ <strong>Em viết:</strong> ${HTGrammar.escapeHtml(userText || "chưa nhập")}<br>
                                 ✅ <strong>Đáp án đúng:</strong> ${secC_Answers[key].display}<br>
                                 💡 <em>Cấu trúc:</em> ${secC_Answers[key].exp}`;
             }
@@ -1225,7 +1220,7 @@
             } else {
                 item.className = "question-item incorrect";
                 const display = q.displayAnswer || (Array.isArray(q.correctAnswer) ? q.correctAnswer.join(" / ") : q.correctAnswer);
-                fb.innerHTML = `❌ <strong>Câu của em:</strong> ${userAnsText || "chưa nhập"}<br>
+                fb.innerHTML = `❌ <strong>Câu của em:</strong> ${HTGrammar.escapeHtml(userAnsText || "chưa nhập")}<br>
                                 ✅ <strong>Đáp án đúng:</strong> ${display}<br>
                                 💡 <em>Giải thích:</em> ${q.explanation}`;
             }
@@ -1253,7 +1248,7 @@
                 fb.innerHTML = `✅ <strong>Chính xác!</strong>`;
             } else {
                 item.className = "question-item incorrect";
-                fb.innerHTML = `❌ <strong>Em viết:</strong> ${userText || "chưa nhập"}<br>
+                fb.innerHTML = `❌ <strong>Em viết:</strong> ${HTGrammar.escapeHtml(userText || "chưa nhập")}<br>
                                 ✅ <strong>Đáp án đúng:</strong> ${secE_Answers[key].display}<br>
                                 💡 <em>Giải thích:</em> ${secE_Answers[key].exp}`;
             }

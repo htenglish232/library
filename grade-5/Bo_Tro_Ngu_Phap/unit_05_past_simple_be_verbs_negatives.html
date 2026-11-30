@@ -789,6 +789,7 @@
 
     </main>
 
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         // Global State Variable
         let submitted = false;
@@ -823,35 +824,8 @@
         }
 
         // Clean text string for accurate checking
-        function normalizeText(str) {
-            return (str || '')
-                .toLowerCase()
-                .trim()
-                .replace(/[’`]/g, "'")
-                .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "")
-                .replace(/\s+/g, " ");
-        }
-
-        // Flexible validation: allows interchangeable "were not" / "weren't" and "was not" / "wasn't"
         function matchesAnyTarget(userVal, targets) {
-            const userNorm = normalizeText(userVal);
-            if (!userNorm) return false;
-
-            for (let t of targets) {
-                const targetNorm = normalizeText(t);
-                if (userNorm === targetNorm) return true;
-
-                // Expand equivalents
-                const flexTargets = [
-                    targetNorm.replace(/\bwere not\b/g, "weren't"),
-                    targetNorm.replace(/\bweren't\b/g, "were not"),
-                    targetNorm.replace(/\bwas not\b/g, "wasn't"),
-                    targetNorm.replace(/\bwasn't\b/g, "was not")
-                ];
-
-                if (flexTargets.includes(userNorm)) return true;
-            }
-            return false;
+            return HTGrammar.matches(userVal, targets, { contractions: true });
         }
 
         // Main Submit & Grading Logic

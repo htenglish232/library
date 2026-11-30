@@ -588,6 +588,7 @@
         </footer>
     </div>
 
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         /* State variable */
         let submitted = false;
@@ -637,31 +638,12 @@
 
         /* Text Normalizer */
         function norm(str) {
-            if (!str) return "";
-            let s = str.trim().toLowerCase();
-            s = s.replace(/\s+/g, ' ');
-            s = s.replace(/\s+([?.!])/g, '$1');
-            return s;
+            return HTGrammar.normalize(str);
         }
 
         /* Helper to check flexible short responses like don't / do not, doesn't / does not */
         function checkShortAnswer(userInput, targetAnswer) {
-            const u = norm(userInput);
-            const t = norm(targetAnswer);
-
-            if (u === t) return true;
-
-            // Don't / Do not equivalence
-            if (t === "don't" || t === "don’t") {
-                if (u === "do not" || u === "dont" || u === "don't" || u === "don’t") return true;
-            }
-
-            // Doesn't / Does not equivalence
-            if (t === "doesn't" || t === "doesn’t") {
-                if (u === "does not" || u === "doesnt" || u === "doesn't" || u === "doesn’t") return true;
-            }
-
-            return false;
+            return HTGrammar.matches(userInput, targetAnswer, { contractions: true });
         }
 
         /* Initialize Section D depending on global mode */
@@ -930,7 +912,8 @@
                     fb.className = "text-xs p-2 rounded-lg bg-rose-100 text-rose-900 font-medium space-y-1";
                     fb.innerHTML = `
                         <div>❌ Thứ tự từ chưa đúng.</div>
-                        <div><b>Câu của em:</b> ${userSentence || '(chưa làm)'}</div>
+                        <div><b>Câu của em:</b> ${HTGrammar.escapeHtml(userSentence || '(chưa làm)')}</div>
+                        <div>${HTGrammar.escapeHtml(HTGrammar.reason(userSentence, item.target))}</div>
                         <div><b>Đáp án đúng:</b> ${item.target}</div>
                         <div><b>Giải thích:</b> Cấu trúc câu hỏi: Do/Does + S + V(nguyên thể)...?</div>
                     `;
@@ -969,7 +952,8 @@
                     fb.className = "text-xs p-2 rounded-lg bg-rose-100 text-rose-900 font-medium space-y-1";
                     fb.innerHTML = `
                         <div>❌ Chưa đúng.</div>
-                        <div><b>Em viết:</b> ${userInput || '(chưa viết)'}</div>
+                        <div><b>Em viết:</b> ${HTGrammar.escapeHtml(userInput || '(chưa viết)')}</div>
+                <div>${HTGrammar.escapeHtml(HTGrammar.reason(userInput, item.target))}</div>
                         <div><b>Đáp án đúng:</b> ${item.target}</div>
                         <div><b>Giải thích:</b> ${item.expl}</div>
                     `;

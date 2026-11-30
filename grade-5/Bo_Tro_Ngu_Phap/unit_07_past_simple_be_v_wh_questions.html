@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -845,14 +846,7 @@
 
         // Helper: string normalization for checking
         function norm(str) {
-            if (!str) return "";
-            return str.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.,?!]/g, '');
-        }
-
-        // Helper: exact punctuation normalization for complete sentences
-        function normSentence(str) {
-            if (!str) return "";
-            return str.trim().toLowerCase().replace(/\s+/g, ' ');
+            return HTGrammar.normalize(str, { period: false });
         }
 
         function showFeedback(containerId, isCorrect, correctText, explanation) {
@@ -874,12 +868,14 @@
                 `;
             } else {
                 fb.classList.add('bg-red-50', 'text-red-900', 'border-red-300');
+                const actual = /^sec[ABC]-/.test(containerId) ? HTGrammar.feedback(HTGrammar.selectedValues(el)) : "";
                 fb.innerHTML = `
                     <div class="font-bold flex items-center gap-1.5">
                         <span>❌ Chưa chính xác</span>
                     </div>
                     <div class="text-xs font-semibold mt-1 text-slate-800">Đáp án đúng: <span class="text-brand-800 font-bold">${correctText}</span></div>
                     <div class="text-xs text-red-800 mt-1">${explanation}</div>
+                    ${actual}
                 `;
             }
         }
@@ -921,7 +917,7 @@
                 earnedPoints++;
                 showFeedback('secA-3', true, "Who - They were my parents.", "Xuất sắc! Bố mẹ (they) là người nên dùng 'Who'. Trả lời: 'They were my parents.'");
             } else {
-                showFeedback('secA-3', false, "Who / They were my parents.", "Giải thích: Hỏi về bố mẹ (chỉ người số nhiều 'they') nên dùng 'Who' -> Who were they?. Trả lời: 'They were my parents.'");
+                showFeedback('secA-3', false, "Who / They were my parents.", "Giải thích: Hỏi về bố mẹ (chỉ người số nhiều 'they') nên dùng 'Who' -> Who were they? Trả lời: 'They were my parents.'");
             }
 
             // --- SECTION B (3 Items to grade: 2, 3, 4) ---
@@ -934,7 +930,7 @@
                 earnedPoints++;
                 showFeedback('secB-2', true, "Who / was / a", "Đúng rồi! Hỏi về 'he' (chỉ người số ít) dùng 'Who was he?'. Đáp án 'a' (He was Mr. Smith.)");
             } else {
-                showFeedback('secB-2', false, "Who | was | a", "Giải thích: Chủ ngữ 'he' chỉ người nên từ hỏi là 'Who', động từ to be ở quá khứ đi với 'he' là 'was' -> Who was he?. Đáp án a: He was Mr. Smith.");
+                showFeedback('secB-2', false, "Who | was | a", "Giải thích: Chủ ngữ 'he' chỉ người nên từ hỏi là 'Who', động từ to be ở quá khứ đi với 'he' là 'was' -> Who was he? Đáp án a: He was Mr. Smith.");
             }
 
             // B3
@@ -946,7 +942,7 @@
                 earnedPoints++;
                 showFeedback('secB-3', true, "What / was / b", "Chính xác! Chủ ngữ 'it' (con cua) dùng 'What was it?'. Đáp án 'b' (It was a crab.)");
             } else {
-                showFeedback('secB-3', false, "What | was | b", "Giải thích: 'it' chỉ đồ vật/con vật nên dùng 'What', động từ to be đi với 'it' là 'was' -> What was it?. Đáp án b: It was a crab.");
+                showFeedback('secB-3', false, "What | was | b", "Giải thích: 'it' chỉ đồ vật/con vật nên dùng 'What', động từ to be đi với 'it' là 'was' -> What was it? Đáp án b: It was a crab.");
             }
 
             // B4
@@ -958,7 +954,7 @@
                 earnedPoints++;
                 showFeedback('secB-4', true, "Who / were / c", "Đúng rồi! Chủ ngữ 'they' (bạn bè) dùng 'Who were they?'. Đáp án 'c' (They were my friends.)");
             } else {
-                showFeedback('secB-4', false, "Who | were | c", "Giải thích: Hỏi về những người bạn ('my friends' -> 'they') nên dùng 'Who', to be số nhiều quá khứ là 'were' -> Who were they?. Đáp án c: They were my friends.");
+                showFeedback('secB-4', false, "Who | were | c", "Giải thích: Hỏi về những người bạn ('my friends' -> 'they') nên dùng 'Who', to be số nhiều quá khứ là 'were' -> Who were they? Đáp án c: They were my friends.");
             }
 
             // --- SECTION C (5 Items: 2, 3, 4, 5, 6) ---
@@ -1020,103 +1016,103 @@
             // --- SECTION D (5 Items: 2 to 6) ---
             // D2: "What was it?"
             totalPoints++;
-            const d2 = normSentence(document.getElementById('qD2_ans').value);
-            if (d2 === "what was it?") {
+            const d2 = document.getElementById('qD2_ans').value;
+            if (HTGrammar.matches(d2, "What was it?")) {
                 earnedPoints++;
                 showFeedback('secD-2', true, "What was it?", "Chính xác! Cấu trúc: What + was + it?");
             } else {
-                showFeedback('secD-2', false, "What was it?", "Giải thích: Xắp xếp theo công thức: Từ để hỏi (What) + was + chủ ngữ (it)?");
+                showFeedback('secD-2', false, "What was it?", "Giải thích: Sắp xếp theo công thức: Từ để hỏi (What) + was + chủ ngữ (it)?" + HTGrammar.feedback(d2, "What was it?"));
             }
 
             // D3: "Who was she?"
             totalPoints++;
-            const d3 = normSentence(document.getElementById('qD3_ans').value);
-            if (d3 === "who was she?") {
+            const d3 = document.getElementById('qD3_ans').value;
+            if (HTGrammar.matches(d3, "Who was she?")) {
                 earnedPoints++;
                 showFeedback('secD-3', true, "Who was she?", "Chính xác! Cấu trúc: Who + was + she?");
             } else {
-                showFeedback('secD-3', false, "Who was she?", "Giải thích: Xắp xếp theo công thức: Từ để hỏi (Who) + was + chủ ngữ (she)?");
+                showFeedback('secD-3', false, "Who was she?", "Giải thích: Sắp xếp theo công thức: Từ để hỏi (Who) + was + chủ ngữ (she)?" + HTGrammar.feedback(d3, "Who was she?"));
             }
 
             // D4: "What were they?"
             totalPoints++;
-            const d4 = normSentence(document.getElementById('qD4_ans').value);
-            if (d4 === "what were they?") {
+            const d4 = document.getElementById('qD4_ans').value;
+            if (HTGrammar.matches(d4, "What were they?")) {
                 earnedPoints++;
                 showFeedback('secD-4', true, "What were they?", "Chính xác! Cấu trúc: What + were + they?");
             } else {
-                showFeedback('secD-4', false, "What were they?", "Giải thích: Xắp xếp theo công thức: Từ để hỏi (What) + were + chủ ngữ (they)?");
+                showFeedback('secD-4', false, "What were they?", "Giải thích: Sắp xếp theo công thức: Từ để hỏi (What) + were + chủ ngữ (they)?" + HTGrammar.feedback(d4, "What were they?"));
             }
 
             // D5: "Who was he?"
             totalPoints++;
-            const d5 = normSentence(document.getElementById('qD5_ans').value);
-            if (d5 === "who was he?") {
+            const d5 = document.getElementById('qD5_ans').value;
+            if (HTGrammar.matches(d5, "Who was he?")) {
                 earnedPoints++;
                 showFeedback('secD-5', true, "Who was he?", "Chính xác! Cấu trúc: Who + was + he?");
             } else {
-                showFeedback('secD-5', false, "Who was he?", "Giải thích: Xắp xếp theo công thức: Từ để hỏi (Who) + was + chủ ngữ (he)?");
+                showFeedback('secD-5', false, "Who was he?", "Giải thích: Sắp xếp theo công thức: Từ để hỏi (Who) + was + chủ ngữ (he)?" + HTGrammar.feedback(d5, "Who was he?"));
             }
 
             // D6: "Who were they?"
             totalPoints++;
-            const d6 = normSentence(document.getElementById('qD6_ans').value);
-            if (d6 === "who were they?") {
+            const d6 = document.getElementById('qD6_ans').value;
+            if (HTGrammar.matches(d6, "Who were they?")) {
                 earnedPoints++;
                 showFeedback('secD-6', true, "Who were they?", "Chính xác! Cấu trúc: Who + were + they?");
             } else {
-                showFeedback('secD-6', false, "Who were they?", "Giải thích: Xắp xếp theo công thức: Từ để hỏi (Who) + were + chủ ngữ (they)?");
+                showFeedback('secD-6', false, "Who were they?", "Giải thích: Sắp xếp theo công thức: Từ để hỏi (Who) + were + chủ ngữ (they)?" + HTGrammar.feedback(d6, "Who were they?"));
             }
 
             // --- SECTION E (5 Items: 2 to 6) ---
             // E2: "What was it? It was a bag."
             totalPoints++;
-            const e2 = normSentence(document.getElementById('qE2_ans').value);
-            if (e2 === "what was it? it was a bag." || e2 === "what was it it was a bag") {
+            const e2 = document.getElementById('qE2_ans').value;
+            if (HTGrammar.matches(e2, "What was it? It was a bag.")) {
                 earnedPoints++;
                 showFeedback('secE-2', true, "What was it? It was a bag.", "Chính xác! Đồ vật 'a bag' phải hỏi bằng 'What', không dùng 'Who'.");
             } else {
-                showFeedback('secE-2', false, "What was it? It was a bag.", "Giải thích: 'a bag' (cái túi) là đồ vật nên phải dùng từ để hỏi 'What' chứ không dùng 'Who'. Câu đúng: What was it? It was a bag.");
+                showFeedback('secE-2', false, "What was it? It was a bag.", "Giải thích: 'a bag' (cái túi) là đồ vật nên phải dùng từ để hỏi 'What' chứ không dùng 'Who'. Câu đúng: What was it? It was a bag." + HTGrammar.feedback(e2, "What was it? It was a bag."));
             }
 
             // E3: "Who were they? They were my friends."
             totalPoints++;
-            const e3 = normSentence(document.getElementById('qE3_ans').value);
-            if (e3 === "who were they? they were my friends." || e3 === "who were they they were my friends") {
+            const e3 = document.getElementById('qE3_ans').value;
+            if (HTGrammar.matches(e3, "Who were they? They were my friends.")) {
                 earnedPoints++;
                 showFeedback('secE-3', true, "Who were they? They were my friends.", "Chính xác! Từ để hỏi 'Who' phải đứng đầu câu.");
             } else {
-                showFeedback('secE-3', false, "Who were they? They were my friends.", "Giải thích: Từ để hỏi luôn phải đứng ở ĐẦU câu nghi vấn, theo sau là động từ to be (were). Câu đúng: Who were they? They were my friends.");
+                showFeedback('secE-3', false, "Who were they? They were my friends.", "Giải thích: Từ để hỏi luôn phải đứng ở ĐẦU câu nghi vấn, theo sau là động từ to be (were). Câu đúng: Who were they? They were my friends." + HTGrammar.feedback(e3, "Who were they? They were my friends."));
             }
 
             // E4: "What was it? It was a monkey."
             totalPoints++;
-            const e4 = normSentence(document.getElementById('qE4_ans').value);
-            if (e4 === "what was it? it was a monkey." || e4 === "what was it it was a monkey") {
+            const e4 = document.getElementById('qE4_ans').value;
+            if (HTGrammar.matches(e4, "What was it? It was a monkey.")) {
                 earnedPoints++;
                 showFeedback('secE-4', true, "What was it? It was a monkey.", "Chính xác! Từ để hỏi 'What' đứng đầu câu và đi với 'was it'.");
             } else {
-                showFeedback('secE-4', false, "What was it? It was a monkey.", "Giải thích: Từ để hỏi 'What' đứng ở đầu câu, theo sau là to be 'was' rồi tới chủ ngữ 'it'. Câu đúng: What was it? It was a monkey.");
+                showFeedback('secE-4', false, "What was it? It was a monkey.", "Giải thích: Từ để hỏi 'What' đứng ở đầu câu, theo sau là to be 'was' rồi tới chủ ngữ 'it'. Câu đúng: What was it? It was a monkey." + HTGrammar.feedback(e4, "What was it? It was a monkey."));
             }
 
             // E5: "Who was he? He was Kevin."
             totalPoints++;
-            const e5 = normSentence(document.getElementById('qE5_ans').value);
-            if (e5 === "who was he? he was Kevin." || e5 === "who was he he was kevin" || e5 === "who was he? he was kevin.") {
+            const e5 = document.getElementById('qE5_ans').value;
+            if (HTGrammar.matches(e5, "Who was he? He was Kevin.")) {
                 earnedPoints++;
                 showFeedback('secE-5', true, "Who was he? He was Kevin.", "Chính xác! Vế sau dùng quá khứ 'was' nên câu hỏi phải đồng bộ thì quá khứ 'was'.");
             } else {
-                showFeedback('secE-5', false, "Who was he? He was Kevin.", "Giải thích: Câu trả lời ở quá khứ 'He was Kevin', nên câu hỏi cũng phải dùng động từ to be ở quá khứ 'was' chứ không dùng hiện tại 'is'. Câu đúng: Who was he? He was Kevin.");
+                showFeedback('secE-5', false, "Who was he? He was Kevin.", "Giải thích: Câu trả lời ở quá khứ 'He was Kevin', nên câu hỏi cũng phải dùng động từ to be ở quá khứ 'was' chứ không dùng hiện tại 'is'. Câu đúng: Who was he? He was Kevin." + HTGrammar.feedback(e5, "Who was he? He was Kevin."));
             }
 
             // E6: "What were they? They were cats."
             totalPoints++;
-            const e6 = normSentence(document.getElementById('qE6_ans').value);
-            if (e6 === "what were they? they were cats." || e6 === "what were they they were cats") {
+            const e6 = document.getElementById('qE6_ans').value;
+            if (HTGrammar.matches(e6, "What were they? They were cats.")) {
                 earnedPoints++;
                 showFeedback('secE-6', true, "What were they? They were cats.", "Chính xác! Thì quá khứ 'were' đồng bộ với 'They were cats'.");
             } else {
-                showFeedback('secE-6', false, "What were they? They were cats.", "Giải thích: Câu trả lời 'They were cats' dùng quá khứ 'were', nên câu hỏi cũng phải dùng quá khứ 'were' chứ không dùng hiện tại 'are'. Câu đúng: What were they? They were cats.");
+                showFeedback('secE-6', false, "What were they? They were cats.", "Giải thích: Câu trả lời 'They were cats' dùng quá khứ 'were', nên câu hỏi cũng phải dùng quá khứ 'were' chứ không dùng hiện tại 'are'. Câu đúng: What were they? They were cats." + HTGrammar.feedback(e6, "What were they? They were cats."));
             }
 
             // --- OVERALL SCORE AND DISPLAY ---

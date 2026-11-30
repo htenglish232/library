@@ -746,6 +746,7 @@
         <p class="mt-1">Học Tiếng Anh Thông Minh - Tương Tác Trực Tuyến & Chấm Điểm Tự Động</p>
     </footer>
 
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         // State management
         let isSubmitted = false;
@@ -784,12 +785,7 @@
 
         // Utility helper to normalize user input string
         function normalizeText(str) {
-            if (!str) return '';
-            return str.trim()
-                      .toLowerCase()
-                      .replace(/\s+/g, ' ')
-                      .replace(/’/g, "'") // replace curly apostrophe
-                      .replace(/\.$/, ''); // remove trailing dot for flexible matching
+            return HTGrammar.normalize(str, { contractions: true });
         }
 
         // Master Answer Key and Explanations
@@ -1048,7 +1044,7 @@
                             ✗ Chưa đúng
                         </div>
                         <div class="explanation-box">
-                            <p class="text-red-700 font-semibold">Em chọn: <span class="line-through">${userDisplayAnswer}</span></p>
+                            <p class="text-red-700 font-semibold">Em chọn: <span class="line-through">${HTGrammar.escapeHtml(userDisplayAnswer)}</span></p>
                             <p class="text-green-700 font-bold mt-0.5">Đáp án đúng: <span>${correctDisplayAnswer}</span></p>
                             <p class="text-xs text-slate-600 mt-1"><strong>Giải thích:</strong> ${item.explanation}</p>
                         </div>

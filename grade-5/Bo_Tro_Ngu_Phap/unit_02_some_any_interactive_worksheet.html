@@ -528,6 +528,7 @@
 
   </div>
 
+  <script src="../../assets/grammar-grading.js"></script>
   <script>
     // State management
     let submitted = false;
@@ -547,8 +548,7 @@
 
     // Helper text normalization function
     function cleanText(str) {
-      if (!str) return '';
-      return str.trim().toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').replace(/[.,!?]$/, '');
+        return HTGrammar.normalize(str, { comma: true });
     }
 
     // SUBMISSION & AUTOMATED EVALUATION LOGIC
@@ -681,66 +681,66 @@
       showExplanation('expl-c8', (c8_1 === 'any' && c8_2 === 'crackers'), `Đáp án đúng: <b>any crackers</b>.<br><i>Giải thích:</i> Câu hỏi nghi vấn (?) "Do they have...?" -> dùng <b>any</b> đi với danh từ số nhiều <b>crackers</b>.`);
 
       // --- PART D ---
-      const d1 = cleanText(document.getElementById('qd1').value);
-      const d1Correct = (d1 === "i don't have any notebooks" || d1 === "i dont have any notebooks");
+      const d1 = document.getElementById('qd1').value;
+      const d1Correct = HTGrammar.matches(d1, "I don't have any notebooks.", { contractions: true });
       if (d1Correct) score++;
-      showExplanation('expl-d1', d1Correct, `Đáp án đúng: <b>I don't have any notebooks.</b><br><i>Cấu trúc:</i> S + don't have + any + N(số nhiều).`);
+      showExplanation('expl-d1', d1Correct, `Đáp án đúng: <b>I don't have any notebooks.</b><br><i>Cấu trúc:</i> S + don't have + any + N(số nhiều).${d1Correct ? '' : HTGrammar.feedback(d1, "I don't have any notebooks.", { contractions: true })}`);
 
-      const d2 = cleanText(document.getElementById('qd2').value);
-      const d2Correct = (d2 === "are there any pencils");
+      const d2 = document.getElementById('qd2').value;
+      const d2Correct = HTGrammar.matches(d2, "Are there any pencils?", { contractions: true });
       if (d2Correct) score++;
-      showExplanation('expl-d2', d2Correct, `Đáp án đúng: <b>Are there any pencils?</b><br><i>Cấu trúc:</i> Are there + any + N(số nhiều)?`);
+      showExplanation('expl-d2', d2Correct, `Đáp án đúng: <b>Are there any pencils?</b><br><i>Cấu trúc:</i> Are there + any + N(số nhiều)?${d2Correct ? '' : HTGrammar.feedback(d2, "Are there any pencils?", { contractions: true })}`);
 
-      const d3 = cleanText(document.getElementById('qd3').value);
-      const d3Correct = (d3 === "he doesn't have any butter" || d3 === "he doesnt have any butter");
+      const d3 = document.getElementById('qd3').value;
+      const d3Correct = HTGrammar.matches(d3, "He doesn't have any butter.", { contractions: true });
       if (d3Correct) score++;
-      showExplanation('expl-d3', d3Correct, `Đáp án đúng: <b>He doesn't have any butter.</b><br><i>Cấu trúc:</i> He + doesn't have + any + N(không đếm được).`);
+      showExplanation('expl-d3', d3Correct, `Đáp án đúng: <b>He doesn't have any butter.</b><br><i>Cấu trúc:</i> He + doesn't have + any + N(không đếm được).${d3Correct ? '' : HTGrammar.feedback(d3, "He doesn't have any butter.", { contractions: true })}`);
 
-      const d4 = cleanText(document.getElementById('qd4').value);
-      const d4Correct = (d4 === "is there any juice");
+      const d4 = document.getElementById('qd4').value;
+      const d4Correct = HTGrammar.matches(d4, "Is there any juice?", { contractions: true });
       if (d4Correct) score++;
-      showExplanation('expl-d4', d4Correct, `Đáp án đúng: <b>Is there any juice?</b><br><i>Cấu trúc:</i> Is there + any + N(không đếm được)?`);
+      showExplanation('expl-d4', d4Correct, `Đáp án đúng: <b>Is there any juice?</b><br><i>Cấu trúc:</i> Is there + any + N(không đếm được)?${d4Correct ? '' : HTGrammar.feedback(d4, "Is there any juice?", { contractions: true })}`);
 
-      const d5 = cleanText(document.getElementById('qd5').value);
-      const d5Correct = (d5 === "they have some bread");
+      const d5 = document.getElementById('qd5').value;
+      const d5Correct = HTGrammar.matches(d5, "They have some bread.", { contractions: true });
       if (d5Correct) score++;
-      showExplanation('expl-d5', d5Correct, `Đáp án đúng: <b>They have some bread.</b><br><i>Cấu trúc:</i> S + have + some + N(không đếm được).`);
+      showExplanation('expl-d5', d5Correct, `Đáp án đúng: <b>They have some bread.</b><br><i>Cấu trúc:</i> S + have + some + N(không đếm được).${d5Correct ? '' : HTGrammar.feedback(d5, "They have some bread.", { contractions: true })}`);
 
-      const d6 = cleanText(document.getElementById('qd6').value);
-      const d6Correct = (d6 === "there are some hot dogs");
+      const d6 = document.getElementById('qd6').value;
+      const d6Correct = HTGrammar.matches(d6, "There are some hot dogs.", { contractions: true });
       if (d6Correct) score++;
-      showExplanation('expl-d6', d6Correct, `Đáp án đúng: <b>There are some hot dogs.</b><br><i>Cấu trúc:</i> There are + some + N(số nhiều).`);
+      showExplanation('expl-d6', d6Correct, `Đáp án đúng: <b>There are some hot dogs.</b><br><i>Cấu trúc:</i> There are + some + N(số nhiều).${d6Correct ? '' : HTGrammar.feedback(d6, "There are some hot dogs.", { contractions: true })}`);
 
       // --- PART E ---
-      const e1 = cleanText(document.getElementById('qe1').value);
-      const e1Correct = (e1 === "there isn't any money" || e1 === "there is not any money" || e1 === "there isnt any money");
+      const e1 = document.getElementById('qe1').value;
+      const e1Correct = HTGrammar.matches(e1, "There isn't any money.", { contractions: true });
       if (e1Correct) score++;
-      showExplanation('expl-e1', e1Correct, `Đáp án đúng: <b>There isn't any money.</b><br><i>Giải thích:</i> "money" là danh từ không đếm được nên phải dùng động từ to be số ít "isn't" thay vì "aren't".`);
+      showExplanation('expl-e1', e1Correct, `Đáp án đúng: <b>There isn't any money.</b><br><i>Giải thích:</i> "money" là danh từ không đếm được nên phải dùng động từ to be số ít "isn't" thay vì "aren't".${e1Correct ? '' : HTGrammar.feedback(e1, "There isn't any money.", { contractions: true })}`);
 
-      const e2 = cleanText(document.getElementById('qe2').value);
-      const e2Correct = (e2 === "there are some erasers");
+      const e2 = document.getElementById('qe2').value;
+      const e2Correct = HTGrammar.matches(e2, "There are some erasers.", { contractions: true });
       if (e2Correct) score++;
-      showExplanation('expl-e2', e2Correct, `Đáp án đúng: <b>There are some erasers.</b><br><i>Giải thích:</i> "There are some" đi với danh từ đếm được số nhiều, nên "eraser" phải thêm 's' -> <b>erasers</b>.`);
+      showExplanation('expl-e2', e2Correct, `Đáp án đúng: <b>There are some erasers.</b><br><i>Giải thích:</i> "There are some" đi với danh từ đếm được số nhiều, nên "eraser" phải thêm 's' -> <b>erasers</b>.${e2Correct ? '' : HTGrammar.feedback(e2, "There are some erasers.", { contractions: true })}`);
 
-      const e3 = cleanText(document.getElementById('qe3').value);
-      const e3Correct = (e3 === "does he have any rulers");
+      const e3 = document.getElementById('qe3').value;
+      const e3Correct = HTGrammar.matches(e3, "Does he have any rulers?", { contractions: true });
       if (e3Correct) score++;
-      showExplanation('expl-e3', e3Correct, `Đáp án đúng: <b>Does he have any rulers?</b><br><i>Giải thích:</i> Trong câu hỏi nghi vấn (Does he have...?), phải dùng <b>any</b> chứ không dùng "some".`);
+      showExplanation('expl-e3', e3Correct, `Đáp án đúng: <b>Does he have any rulers?</b><br><i>Giải thích:</i> Trong câu hỏi nghi vấn (Does he have...?), phải dùng <b>any</b> chứ không dùng "some".${e3Correct ? '' : HTGrammar.feedback(e3, "Does he have any rulers?", { contractions: true })}`);
 
-      const e4 = cleanText(document.getElementById('qe4').value);
-      const e4Correct = (e4 === "i have some rice");
+      const e4 = document.getElementById('qe4').value;
+      const e4Correct = HTGrammar.matches(e4, "I have some rice.", { contractions: true });
       if (e4Correct) score++;
-      showExplanation('expl-e4', e4Correct, `Đáp án đúng: <b>I have some rice.</b><br><i>Giải thích:</i> Trong câu khẳng định (+), ta dùng <b>some</b> chứ không dùng "any".`);
+      showExplanation('expl-e4', e4Correct, `Đáp án đúng: <b>I have some rice.</b><br><i>Giải thích:</i> Trong câu khẳng định (+), ta dùng <b>some</b> chứ không dùng "any".${e4Correct ? '' : HTGrammar.feedback(e4, "I have some rice.", { contractions: true })}`);
 
-      const e5 = cleanText(document.getElementById('qe5').value);
-      const e5Correct = (e5 === "there aren't any cars" || e5 === "there are not any cars" || e5 === "there arent any cars");
+      const e5 = document.getElementById('qe5').value;
+      const e5Correct = HTGrammar.matches(e5, "There aren't any cars.", { contractions: true });
       if (e5Correct) score++;
-      showExplanation('expl-e5', e5Correct, `Đáp án đúng: <b>There aren't any cars.</b><br><i>Giải thích:</i> Trong câu phủ định (-), ta phải dùng <b>any</b> chứ không dùng "some".`);
+      showExplanation('expl-e5', e5Correct, `Đáp án đúng: <b>There aren't any cars.</b><br><i>Giải thích:</i> Trong câu phủ định (-), ta phải dùng <b>any</b> chứ không dùng "some".${e5Correct ? '' : HTGrammar.feedback(e5, "There aren't any cars.", { contractions: true })}`);
 
-      const e6 = cleanText(document.getElementById('qe6').value);
-      const e6Correct = (e6 === "is there any cheese");
+      const e6 = document.getElementById('qe6').value;
+      const e6Correct = HTGrammar.matches(e6, "Is there any cheese?", { contractions: true });
       if (e6Correct) score++;
-      showExplanation('expl-e6', e6Correct, `Đáp án đúng: <b>Is there any cheese?</b><br><i>Giải thích:</i> "cheese" là danh từ không đếm được, luôn ở dạng số ít, không thêm 's'.`);
+      showExplanation('expl-e6', e6Correct, `Đáp án đúng: <b>Is there any cheese?</b><br><i>Giải thích:</i> "cheese" là danh từ không đếm được, luôn ở dạng số ít, không thêm 's'.${e6Correct ? '' : HTGrammar.feedback(e6, "Is there any cheese?", { contractions: true })}`);
 
       // --- DISPLAY RESULT SCORE CARD ---
       const scoreCard = document.getElementById('scoreCard');
@@ -785,7 +785,8 @@
         el.innerHTML = `✅ <b>Chính xác!</b><br>` + htmlContent;
       } else {
         el.className = 'explanation-box incorrect';
-        el.innerHTML = `❌ ` + htmlContent;
+        const actual = /^expl-[abc]/.test(elementId) ? HTGrammar.feedback(HTGrammar.selectedValues(el.parentElement)) : "";
+        el.innerHTML = `❌ ` + htmlContent + actual;
       }
     }
 

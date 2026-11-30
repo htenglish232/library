@@ -886,6 +886,7 @@
     </div>
 </div>
 
+<script src="../../assets/grammar-grading.js"></script>
 <script>
 let submitted = false;
 
@@ -1471,7 +1472,7 @@ const questionDatabase = [
         type: "text",
         placeholder: "Viết câu hỏi: Where are/is the socks?",
         canonicalAnswer: "Where are the socks?",
-        acceptedAnswers: ["Where are the socks?", "Where are the socks"],
+        acceptedAnswers: ["Where are the socks?"],
         explanation: "'the socks' là danh từ số nhiều nên dùng to-be 'are': 'Where are the socks?'"
     },
     {
@@ -1493,7 +1494,7 @@ const questionDatabase = [
         type: "text",
         placeholder: "Viết câu hỏi: Where are/is the dog?",
         canonicalAnswer: "Where is the dog?",
-        acceptedAnswers: ["Where is the dog?", "Where is the dog"],
+        acceptedAnswers: ["Where is the dog?"],
         explanation: "'the dog' là danh từ số ít nên dùng to-be 'is': 'Where is the dog?'"
     },
     {
@@ -1515,7 +1516,7 @@ const questionDatabase = [
         type: "text",
         placeholder: "Viết câu hỏi: Where are/is the robots?",
         canonicalAnswer: "Where are the robots?",
-        acceptedAnswers: ["Where are the robots?", "Where are the robots"],
+        acceptedAnswers: ["Where are the robots?"],
         explanation: "'the robots' là danh từ số nhiều nên dùng to-be 'are': 'Where are the robots?'"
     },
     {
@@ -1537,7 +1538,7 @@ const questionDatabase = [
         type: "text",
         placeholder: "Viết câu hỏi: Where are/is the car?",
         canonicalAnswer: "Where is the car?",
-        acceptedAnswers: ["Where is the car?", "Where is the car"],
+        acceptedAnswers: ["Where is the car?"],
         explanation: "'the car' là danh từ số ít nên dùng to-be 'is': 'Where is the car?'"
     },
     {
@@ -1565,18 +1566,7 @@ function speakText(text) {
 }
 
 function normalizeString(str) {
-    if (!str) return "";
-    let s = str.trim().toLowerCase();
-    s = s.replace(/[\u2018\u2019]/g, "'");
-    s = s.replace(/\bare not\b/g, "aren't")
-         .replace(/\bis not\b/g, "isn't")
-         .replace(/\bdo not\b/g, "don't")
-         .replace(/\bdoes not\b/g, "doesn't")
-         .replace(/\bthey're\b/g, "they are")
-         .replace(/\bit's\b/g, "it is");
-    s = s.replace(/[.?!]+$/g, "");
-    s = s.replace(/\s+/g, " ").trim();
-    return s;
+    return HTGrammar.normalize(str, { contractions: "be", comma: true });
 }
 
 function shuffleArray(arr) {
@@ -1865,9 +1855,10 @@ function gradeAndLockWorksheet() {
             `;
         } else {
             card.classList.add("status-incorrect");
-            const displayUser = userRaw === "" ? "<em>Chưa làm</em>" : userRaw;
+            const displayUser = userRaw === "" ? "<em>Chưa làm</em>" : HTGrammar.escapeHtml(userRaw);
             feedback.innerHTML = `
                 <div>❌ Câu trả lời của em: <strong>${displayUser}</strong></div>
+                <div>${HTGrammar.escapeHtml(HTGrammar.reason(userRaw, [q.canonicalAnswer, ...(q.acceptedAnswers || [])], { contractions: "be", comma: true }))}</div>
                 <div class="correct-ans">Đáp án đúng: ${q.canonicalAnswer}</div>
                 <div class="explain">💡 Giải thích: ${q.explanation}</div>
             `;

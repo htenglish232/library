@@ -543,6 +543,7 @@
 
     </div>
 
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         let submitted = false;
         let selectedChip = null;
@@ -583,16 +584,16 @@
             // Section D
             D2: ["there isn't much oil.", "there isn't much oil"],
             D3: ["there are many birds.", "there are many birds"],
-            D4: ["is there much sugar?", "is there much sugar"],
+            D4: ["Is there much sugar?"],
             D5: ["there aren't a lot of crayons.", "there aren't a lot of crayons"],
-            D6: ["are there many students?", "are there many students"],
+            D6: ["Are there many students?"],
 
             // Section E
-            E2: ["is there much juice?", "is there much juice"],
+            E2: ["Is there much juice?"],
             E3: ["there are many forks.", "there are many forks", "there are a lot of forks.", "there are a lot of forks"],
             E4: ["there isn't a lot of butter.", "there isn't a lot of butter", "there isn't much butter.", "there isn't much butter"],
-            E5: ["there are a lot of lemonades.", "there are a lot of lemonades", "there is a lot of lemonade.", "there is a lot of lemonade"],
-            E6: ["are there many balloons?", "are there many balloons"]
+            E5: ["There is a lot of lemonade."],
+            E6: ["Are there many balloons?"]
         };
 
         // Explanations in Vietnamese
@@ -621,7 +622,7 @@
             E2: "'juice' là danh từ không đếm được nên dùng 'much' thay vì 'many' ➔ Is there much juice?",
             E3: "'forks' là danh từ đếm được số nhiều nên dùng động từ 'are' ➔ There are many forks.",
             E4: "'butter' là danh từ không đếm được nên dùng động từ 'isn't' ➔ There isn't a lot of butter.",
-            E5: "'lemonades' có -s nên dùng động từ 'are' (hoặc dùng lemonade không đếm được với is) ➔ There are a lot of lemonades.",
+            E5: "'Lemonade' chỉ nước chanh nói chung và là danh từ không đếm được. Dùng 'There is a lot of lemonade.'",
             E6: "'many' đi với danh từ số nhiều nên 'balloon' phải thêm -s ➔ Are there many balloons?"
         };
 
@@ -727,10 +728,6 @@
             }
         }
 
-        function cleanText(text) {
-            return text.toLowerCase().trim().replace(/\s+/g, ' ').replace(/["']/g, '');
-        }
-
         // Submit and Auto-grading
         function submitWorksheet() {
             if (submitted) return;
@@ -781,8 +778,8 @@
             cKeys.forEach(key => {
                 total++;
                 const inputElem = document.getElementById(key);
-                const userVal = cleanText(inputElem.value);
-                const isCorrect = answers[key].some(ans => cleanText(ans) === userVal);
+                const userVal = inputElem.value;
+                const isCorrect = HTGrammar.matches(userVal, answers[key], { contractions: "be" });
 
                 showItemFeedback(key, isCorrect, userVal, answers[key][0], explanations[key]);
                 if (isCorrect) score++;
@@ -792,8 +789,8 @@
                 total++;
                 const key = `D${i}`;
                 const inputElem = document.getElementById(key);
-                const userVal = cleanText(inputElem.value);
-                const isCorrect = answers[key].some(ans => cleanText(ans) === userVal);
+                const userVal = inputElem.value;
+                const isCorrect = HTGrammar.matches(userVal, answers[key], { contractions: "be" });
 
                 showItemFeedback(key, isCorrect, userVal, answers[key][0], explanations[key]);
                 if (isCorrect) score++;
@@ -803,8 +800,8 @@
                 total++;
                 const key = `E${i}`;
                 const inputElem = document.getElementById(key);
-                const userVal = cleanText(inputElem.value);
-                const isCorrect = answers[key].some(ans => cleanText(ans) === userVal);
+                const userVal = inputElem.value;
+                const isCorrect = HTGrammar.matches(userVal, answers[key], { contractions: "be" });
 
                 showItemFeedback(key, isCorrect, userVal, answers[key][0], explanations[key]);
                 if (isCorrect) score++;
@@ -866,8 +863,9 @@
                 container.classList.add('badge-incorrect');
                 feedbackElem.innerHTML = `
                     <p class="font-bold text-red-700 mt-1">❌ Chưa chính xác!</p>
-                    <p class="text-slate-700">Em chọn/nhập: <span class="line-through">${userVal || 'bỏ trống'}</span></p>
+                    <p class="text-slate-700">Em chọn/nhập: <span class="line-through">${HTGrammar.escapeHtml(userVal || 'bỏ trống')}</span></p>
                     <p class="text-green-800 font-semibold">Đáp án đúng: <span class="underline">${correctVal}</span></p>
+                    <p>${HTGrammar.escapeHtml(HTGrammar.reason(userVal, answers[key], { contractions: "be" }))}</p>
                     <p class="text-slate-600 italic mt-0.5">💡 ${explanation}</p>
                 `;
             }

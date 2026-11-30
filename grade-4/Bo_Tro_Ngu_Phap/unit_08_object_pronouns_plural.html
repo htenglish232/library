@@ -871,6 +871,7 @@
 
     </form>
 
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         let submitted = false;
 
@@ -991,12 +992,7 @@
         }
 
         function normalizeString(str) {
-            if (!str) return "";
-            return str
-                .trim()
-                .toLowerCase()
-                .replace(/\s+/g, " ")
-                .replace(/\s+([.,!?])/g, "$1");
+            return HTGrammar.normalize(str, { contractions: true });
         }
 
         function submitWorksheet() {
@@ -1087,7 +1083,7 @@
                 } else {
                     qCard.classList.add("incorrect");
                     fbBox.innerHTML = `<span class="status-badge status-incorrect">❌ Chưa đúng!</span>
-                        <div>Em viết: <b>${inputEl.value || "Chưa nhập"}</b> | Đáp án đúng: <b>${answersC[q].pronoun}</b></div>
+                        <div>Em viết: <b>${HTGrammar.escapeHtml(inputEl.value || "Chưa nhập")}</b> | Đáp án đúng: <b>${answersC[q].pronoun}</b></div>
                         <div class="explanation-text">${answersC[q].expl}</div>`;
                 }
             }
@@ -1117,7 +1113,7 @@
                 } else {
                     qCard.classList.add("incorrect");
                     fbBox.innerHTML = `<span class="status-badge status-incorrect">❌ Chưa đúng!</span>
-                        <div>Câu của em: <b>${studentAns || "Chưa hoàn thành"}</b></div>
+                        <div>Câu của em: <b>${HTGrammar.escapeHtml(studentAns || "Chưa hoàn thành")}</b></div>
                         <div>Đáp án đúng: <b>${q.correct}</b></div>
                         <div class="explanation-text">Giải thích: Hãy chú ý cấu trúc Chủ ngữ + Động từ + Đại từ tân ngữ (us/you/them).</div>`;
                 }
@@ -1148,7 +1144,7 @@
                 } else {
                     qCard.classList.add("incorrect");
                     fbBox.innerHTML = `<span class="status-badge status-incorrect">❌ Chưa đúng!</span>
-                        <div>Em viết: <b>${inputEl.value || "Chưa nhập"}</b></div>
+                        <div>Em viết: <b>${HTGrammar.escapeHtml(inputEl.value || "Chưa nhập")}</b></div>
                         <div>Đáp án đúng: <b>${answersE[q].correct}</b></div>
                         <div class="explanation-text">${answersE[q].expl}</div>`;
                 }

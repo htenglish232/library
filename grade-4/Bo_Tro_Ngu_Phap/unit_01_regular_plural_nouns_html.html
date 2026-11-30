@@ -431,6 +431,7 @@
     <p>© HT ENGLISH CENTER - Chuyên nghiệp & Tận tâm | SĐT Hotline: 0962240866</p>
   </footer>
 
+  <script src="../../assets/grammar-grading.js"></script>
   <script>
     let submitted = false;
 
@@ -488,8 +489,7 @@
     }
 
     function cleanText(str) {
-      if (!str) return '';
-      return str.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.,!?]$/, '');
+        return HTGrammar.normalize(str);
     }
 
     window.onload = function() {
@@ -685,7 +685,7 @@
       const d2_sent_ok = d2_sent === cleanText(wordOrderItems.D2.correct);
       const d2_pts = (d2_noun_ok ? 1 : 0) + (d2_sent_ok ? 1 : 0);
       score += d2_pts;
-      showFeedback('fb_secD_2', d2_pts === 2, d2_pts, 2, "Từ: strawberries | Câu: There are two strawberries.");
+      showFeedback('fb_secD_2', d2_pts === 2, d2_pts, 2, "Từ: strawberries | Câu: There are two strawberries.", getWordOrderAnswer('D2'));
 
       total += 2;
       const d3_noun = cleanText(document.getElementById('secD_3_noun').value);
@@ -694,7 +694,7 @@
       const d3_sent_ok = d3_sent === cleanText(wordOrderItems.D3.correct);
       const d3_pts = (d3_noun_ok ? 1 : 0) + (d3_sent_ok ? 1 : 0);
       score += d3_pts;
-      showFeedback('fb_secD_3', d3_pts === 2, d3_pts, 2, "Từ: leaves | Câu đúng: There are four leaves.");
+      showFeedback('fb_secD_3', d3_pts === 2, d3_pts, 2, "Từ: leaves | Câu đúng: There are four leaves.", getWordOrderAnswer('D3'));
 
       total += 2;
       const d4_noun = cleanText(document.getElementById('secD_4_noun').value);
@@ -703,7 +703,7 @@
       const d4_sent_ok = d4_sent === cleanText(wordOrderItems.D4.correct);
       const d4_pts = (d4_noun_ok ? 1 : 0) + (d4_sent_ok ? 1 : 0);
       score += d4_pts;
-      showFeedback('fb_secD_4', d4_pts === 2, d4_pts, 2, "Từ: dishes | Câu đúng: They have three dishes.");
+      showFeedback('fb_secD_4', d4_pts === 2, d4_pts, 2, "Từ: dishes | Câu đúng: They have three dishes.", getWordOrderAnswer('D4'));
 
       total += 2;
       const d5_noun = cleanText(document.getElementById('secD_5_noun').value);
@@ -712,26 +712,26 @@
       const d5_sent_ok = d5_sent === cleanText(wordOrderItems.D5.correct);
       const d5_pts = (d5_noun_ok ? 1 : 0) + (d5_sent_ok ? 1 : 0);
       score += d5_pts;
-      showFeedback('fb_secD_5', d5_pts === 2, d5_pts, 2, "Từ: keys | Phần câu cần điền: six keys. (He has six keys.)");
+      showFeedback('fb_secD_5', d5_pts === 2, d5_pts, 2, "Từ: keys | Phần câu cần điền: six keys. (He has six keys.)", getWordOrderAnswer('D5'));
 
       // Section E
       total += 1;
       const e2_sent = cleanText(getWordOrderAnswer('E2'));
       const e2_ok = e2_sent === cleanText(wordOrderItems.E2.correct);
       if (e2_ok) score += 1;
-      showFeedback('fb_secE_2', e2_ok, e2_ok ? 1 : 0, 1, "Đáp án đúng: There are three butterflies. (butterfly ➔ butterflies)");
+      showFeedback('fb_secE_2', e2_ok, e2_ok ? 1 : 0, 1, "Đáp án đúng: There are three butterflies. (butterfly ➔ butterflies)", getWordOrderAnswer('E2'));
 
       total += 1;
       const e3_sent = cleanText(getWordOrderAnswer('E3'));
       const e3_ok = e3_sent === cleanText(wordOrderItems.E3.correct);
       if (e3_ok) score += 1;
-      showFeedback('fb_secE_3', e3_ok, e3_ok ? 1 : 0, 1, "Đáp án đúng: I have five knives. (knife ➔ knives)");
+      showFeedback('fb_secE_3', e3_ok, e3_ok ? 1 : 0, 1, "Đáp án đúng: I have five knives. (knife ➔ knives)", getWordOrderAnswer('E3'));
 
       total += 1;
       const e4_sent = cleanText(getWordOrderAnswer('E4'));
       const e4_ok = e4_sent === cleanText(wordOrderItems.E4.correct);
       if (e4_ok) score += 1;
-      showFeedback('fb_secE_4', e4_ok, e4_ok ? 1 : 0, 1, "Đáp án đúng: She has two rabbits. (rabbit ➔ rabbits)");
+      showFeedback('fb_secE_4', e4_ok, e4_ok ? 1 : 0, 1, "Đáp án đúng: She has two rabbits. (rabbit ➔ rabbits)", getWordOrderAnswer('E4'));
 
       lockAllControls();
       displaySummary(score, total);
@@ -753,7 +753,7 @@
       document.getElementById('btn_retry').classList.remove('hidden');
     }
 
-    function showFeedback(elementId, isCorrect, gotScore, maxScore, textMsg) {
+    function showFeedback(elementId, isCorrect, gotScore, maxScore, textMsg, orderedWords) {
       const el = document.getElementById(elementId);
       if (!el) return;
       el.classList.remove('hidden');
@@ -762,7 +762,10 @@
         el.innerHTML = `<span>✅ Chính xác! (+${gotScore}/${maxScore} điểm)</span>`;
       } else {
         el.className = "mt-2 text-xs font-semibold text-rose-700 bg-rose-50 p-2 rounded-lg border border-rose-200 block space-y-1";
-        el.innerHTML = `<div>❌ Chưa chính xác (${gotScore}/${maxScore} điểm)</div><div class="text-slate-600 font-normal">💡 ${textMsg}</div>`;
+        const typed = HTGrammar.selectedValues(el.parentElement);
+        const actual = orderedWords === undefined || wordOrderMode === 'type' ? typed :
+          [typed, orderedWords].filter(Boolean).join(' / ');
+        el.innerHTML = `<div>❌ Chưa chính xác (${gotScore}/${maxScore} điểm)</div>${HTGrammar.feedback(actual)}<div class="text-slate-600 font-normal">💡 ${textMsg}</div>`;
       }
     }
 

@@ -1094,6 +1094,7 @@
 
 </div>
 
+<script src="../../assets/grammar-grading.js"></script>
 <script>
 /**
  * Utility Functions
@@ -1113,13 +1114,7 @@ function shuffleArray(arr) {
 
 // Normalize text for robust answer checking (whitespace, case, apostrophes, punctuation)
 function normalizeText(str) {
-  if (typeof str !== "string") return "";
-  return str
-    .toLowerCase()
-    .replace(/[’']/g, "'")
-    .replace(/[.,?!]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+    return HTGrammar.normalize(str, { period: false });
 }
 
 // Speech synthesis for pronunciation
@@ -1151,10 +1146,7 @@ const wordOrderData = [
     num: 11,
     originalTokens: ["next weekend?", "visit", "you", "your uncle", "Will"],
     correctAnswer: "Will you visit your uncle next weekend?",
-    acceptedAnswers: [
-      "Will you visit your uncle next weekend?",
-      "will you visit your uncle next weekend"
-    ],
+    acceptedAnswers: ["Will you visit your uncle next weekend?"],
     explanation: "Cấu trúc câu hỏi Yes/No tương lai đơn: Will + Chủ ngữ (you) + Động từ nguyên thể (visit) + tân ngữ (your uncle) + thời gian (next weekend)?"
   },
   {
@@ -1162,10 +1154,7 @@ const wordOrderData = [
     num: 12,
     originalTokens: ["be", "she", "in the future?", "Will", "a cook"],
     correctAnswer: "Will she be a cook in the future?",
-    acceptedAnswers: [
-      "Will she be a cook in the future?",
-      "will she be a cook in the future"
-    ],
+    acceptedAnswers: ["Will she be a cook in the future?"],
     explanation: "Cấu trúc: Will + she + be + a cook in the future?"
   },
   {
@@ -1173,10 +1162,7 @@ const wordOrderData = [
     num: 13,
     originalTokens: ["you", "Will", "be", "hungry?"],
     correctAnswer: "Will you be hungry?",
-    acceptedAnswers: [
-      "Will you be hungry?",
-      "will you be hungry"
-    ],
+    acceptedAnswers: ["Will you be hungry?"],
     explanation: "Cấu trúc: Will + you + be hungry?"
   },
   {
@@ -1184,10 +1170,7 @@ const wordOrderData = [
     num: 14,
     originalTokens: ["will", "do", "What", "next Sunday?", "they"],
     correctAnswer: "What will they do next Sunday?",
-    acceptedAnswers: [
-      "What will they do next Sunday?",
-      "what will they do next Sunday"
-    ],
+    acceptedAnswers: ["What will they do next Sunday?"],
     explanation: "Cấu trúc câu hỏi What: What + will + they + do + next Sunday?"
   },
   {
@@ -1195,10 +1178,7 @@ const wordOrderData = [
     num: 15,
     originalTokens: ["be", "will", "in the future?", "What", "he"],
     correctAnswer: "What will he be in the future?",
-    acceptedAnswers: [
-      "What will he be in the future?",
-      "what will he be in the future"
-    ],
+    acceptedAnswers: ["What will he be in the future?"],
     explanation: "Cấu trúc câu hỏi What: What + will + he + be in the future?"
   }
 ];
@@ -1515,7 +1495,7 @@ function gradeQuiz() {
   let correctCount = 0;
 
   // Helper for rendering feedback
-  function renderFeedback(qid, isCorrect, userDisplay, correctDisplay, explanation) {
+  function renderFeedback(qid, isCorrect, userDisplay, correctDisplay, explanation, textAnswer = false) {
     const box = document.getElementById(`feedback_${qid}`);
     const card = document.getElementById(`card_${qid}`);
     if (!box || !card) return;
@@ -1532,8 +1512,9 @@ function gradeQuiz() {
       card.classList.add("is-incorrect");
       box.className = "feedback-box incorrect show";
       box.innerHTML = `
-        <div class="feedback-item"><strong>Em trả lời:</strong> ${userDisplay || "Chưa làm"} ❌</div>
-        <div class="feedback-item"><strong>Đáp án đúng:</strong> <strong>${correctDisplay}</strong> ✅</div>
+        <div class="feedback-item"><strong>Em trả lời:</strong> ${HTGrammar.escapeHtml(userDisplay || "Chưa làm")} ❌</div>
+        ${textAnswer ? "<div>" + HTGrammar.escapeHtml(HTGrammar.reason(userDisplay, correctDisplay)) + "</div>" : ""}
+      <div class="feedback-item"><strong>Đáp án đúng:</strong> <strong>${correctDisplay}</strong> ✅</div>
         <div class="explanation-text"><strong>Giải thích:</strong> ${explanation}</div>
       `;
     }
@@ -1667,7 +1648,7 @@ function gradeQuiz() {
     const norm = normalizeText(ans);
     const isOk = norm === normalizeText("Will they be teachers next year?");
     if (isOk) correctCount++;
-    renderFeedback("q16", isOk, ans, "Will they be teachers next year?", "Sau trợ động từ 'Will', động từ to-be phải ở dạng nguyên thể 'be', không dùng 'are'.");
+    renderFeedback("q16", isOk, ans, "Will they be teachers next year?", "Sau trợ động từ 'Will', động từ to-be phải ở dạng nguyên thể 'be', không dùng 'are'.", true);
   }
 
   // --- Q17 (Part E3) ---
@@ -1676,7 +1657,7 @@ function gradeQuiz() {
     const norm = normalizeText(ans);
     const isOk = norm === normalizeText("Will she make sandwiches?");
     if (isOk) correctCount++;
-    renderFeedback("q17", isOk, ans, "Will she make sandwiches?", "Sau 'Will + chủ ngữ', động từ phải ở dạng nguyên thể không chia: 'make' (bỏ 's').");
+    renderFeedback("q17", isOk, ans, "Will she make sandwiches?", "Sau 'Will + chủ ngữ', động từ phải ở dạng nguyên thể không chia: 'make' (bỏ 's').", true);
   }
 
   // --- Q18 (Part E4) ---
@@ -1685,7 +1666,7 @@ function gradeQuiz() {
     const norm = normalizeText(ans);
     const isOk = norm === normalizeText("Will he be busy next Monday?");
     if (isOk) correctCount++;
-    renderFeedback("q18", isOk, ans, "Will he be busy next Monday?", "Trật tự câu hỏi Yes/No: Will + Chủ ngữ (he) + Động từ nguyên thể (be) + busy next Monday?");
+    renderFeedback("q18", isOk, ans, "Will he be busy next Monday?", "Trật tự câu hỏi Yes/No: Will + Chủ ngữ (he) + Động từ nguyên thể (be) + busy next Monday?", true);
   }
 
   // --- Q19 (Part E5) ---
@@ -1694,7 +1675,7 @@ function gradeQuiz() {
     const norm = normalizeText(ans);
     const isOk = norm === normalizeText("What will she do next weekend?");
     if (isOk) correctCount++;
-    renderFeedback("q19", isOk, ans, "What will she do next weekend?", "Sau 'What will she...', động từ chính phải là 'do' (nguyên thể), không dùng 'does'.");
+    renderFeedback("q19", isOk, ans, "What will she do next weekend?", "Sau 'What will she...', động từ chính phải là 'do' (nguyên thể), không dùng 'does'.", true);
   }
 
   // --- Q20 (Part E6) ---
@@ -1703,7 +1684,7 @@ function gradeQuiz() {
     const norm = normalizeText(ans);
     const isOk = norm === normalizeText("What will you be in the future?");
     if (isOk) correctCount++;
-    renderFeedback("q20", isOk, ans, "What will you be in the future?", "Từ để hỏi 'What' phải đứng ở đầu câu: What + will + you + be in the future?");
+    renderFeedback("q20", isOk, ans, "What will you be in the future?", "Từ để hỏi 'What' phải đứng ở đầu câu: What + will + you + be in the future?", true);
   }
 
   // Lock all inputs and options

@@ -542,6 +542,7 @@
     </div>
 </div>
 
+<script src="../../assets/grammar-grading.js"></script>
 <script>
 
 // GLOBAL WORKSHEET STATE
@@ -564,12 +565,7 @@ function speakText(text) {
 
 // Helper: Normalize String for Typed Answer Verification
 function normalizeAnswer(str) {
-    if (!str) return '';
-    return str.trim()
-              .toLowerCase()
-              .replace(/\s+/g, ' ')
-              .replace(/\s+([.,?!])/g, '$1') // remove space before punctuation
-              .replace(/[.,?!]/g, ''); // remove trailing period for flexible check
+    return HTGrammar.normalize(str);
 }
 
 // -------------------------------------------------------------
@@ -884,7 +880,7 @@ function submitWorksheet() {
             fb.innerHTML = `✅ Chính xác!`;
         } else {
             fb.className = 'feedback-box incorrect';
-            fb.innerHTML = `❌ Em viết: <strong>${input.value || '(để trống)'}</strong><br>
+            fb.innerHTML = `❌ Em viết: <strong>${HTGrammar.escapeHtml(input.value || '(để trống)')}</strong><br>
                             👉 Đáp án đúng: <strong>${q.answer}</strong><br>
                             <div class="explanation">💡 ${q.explain}</div>`;
         }
@@ -906,7 +902,7 @@ function submitWorksheet() {
             fb.innerHTML = `✅ Chính xác!`;
         } else {
             fb.className = 'feedback-box incorrect';
-            fb.innerHTML = `❌ Em viết: <strong>${input.value || '(để trống)'}</strong><br>
+            fb.innerHTML = `❌ Em viết: <strong>${HTGrammar.escapeHtml(input.value || '(để trống)')}</strong><br>
                             👉 Đáp án đúng: <strong>${q.answer}</strong><br>
                             <div class="explanation">💡 ${q.explain}</div>`;
         }
@@ -980,7 +976,7 @@ function submitWorksheet() {
             fb.innerHTML = `✅ Chính xác!`;
         } else {
             fb.className = 'feedback-box incorrect';
-            fb.innerHTML = `❌ Em xếp/viết: <strong>${userSentence || '(chưa hoàn thành)'}</strong><br>
+            fb.innerHTML = `❌ Em xếp/viết: <strong>${HTGrammar.escapeHtml(userSentence || '(chưa hoàn thành)')}</strong><br>
                             👉 Đáp án đúng: <strong>${q.correct}</strong><br>
                             <div class="explanation">💡 ${q.explain}</div>`;
         }

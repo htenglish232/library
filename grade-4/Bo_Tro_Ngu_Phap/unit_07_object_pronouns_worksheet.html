@@ -294,6 +294,7 @@
 
     </main>
 
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         /* State Variables */
         let submitted = false;
@@ -559,13 +560,7 @@
 
         /* Text String Normalizer for Scoring */
         function normalizeString(str) {
-            if (!str) return "";
-            return str
-                .trim()
-                .toLowerCase()
-                .replace(/\s+/g, ' ')           // Collapse spaces
-                .replace(/\s+([.,?!])/g, '$1')  // Remove space before punctuation
-                .replace(/[.,?!]$/, '');       // Flexible with trailing period
+            return HTGrammar.normalize(str, { contractions: true });
         }
 
         /* Initialize and Render HTML UI */
@@ -921,7 +916,7 @@
                         <span>${isCorrect ? 'Chúc mừng em làm đúng! 🎉' : 'Cần chú ý sửa lại:'}</span>
                     </div>
                     ${!isCorrect ? `
-                        <div class="mt-1">Em trả lời: <span class="font-semibold line-through text-rose-700">${userAns}</span></div>
+                        <div class="mt-1">Em trả lời: <span class="font-semibold line-through text-rose-700">${HTGrammar.escapeHtml(userAns)}</span></div>
                         <div class="mt-0.5">Đáp án đúng: <span class="font-bold text-emerald-700">${correctAns}</span></div>
                     ` : ''}
                     <div class="mt-1 text-slate-600 border-t border-slate-200/60 pt-1">💡 <strong>Giải thích:</strong> ${explanation}</div>

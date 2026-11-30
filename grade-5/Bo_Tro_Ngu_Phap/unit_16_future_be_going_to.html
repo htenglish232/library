@@ -1356,6 +1356,7 @@
     </div>
 </div>
 
+<script src="../../assets/grammar-grading.js"></script>
 <script>
 const TOTAL_QUESTIONS = 22;
 let submitted = false;
@@ -1685,34 +1686,9 @@ function renderWordOrderChips(qid) {
     }
 }
 
-function normalizeString(str) {
-    if (!str) return "";
-    let s = str.trim().toLowerCase();
-    // Normalize unicode smart quotes to straight apostrophe
-    s = s.replace(/[’‘`]/g, "'");
-    // Normalize contractions to full form internally for fair comparison
-    s = s.replace(/\baren't\b/g, "are not");
-    s = s.replace(/\bisn't\b/g, "is not");
-    s = s.replace(/\bi'm not\b/g, "i am not");
-    s = s.replace(/\bi'm\b/g, "i am");
-    s = s.replace(/\bshe's\b/g, "she is");
-    s = s.replace(/\bhe's\b/g, "he is");
-    s = s.replace(/\bit's\b/g, "it is");
-    s = s.replace(/\bthey're\b/g, "they are");
-    s = s.replace(/\bwe're\b/g, "we are");
-    s = s.replace(/\byou're\b/g, "you are");
-    s = s.replace(/\bdon't\b/g, "do not");
-    s = s.replace(/\bdoesn't\b/g, "does not");
-    // Remove space before punctuation
-    s = s.replace(/\s+([?,.!])/g, "$1");
-    // Collapse multiple spaces into one
-    s = s.replace(/\s+/g, " ");
-    return s;
-}
 
-function cleanEndPunct(s) {
-    return s.replace(/[.?!]+$/, "").trim();
-}
+
+
 
 function checkAnswerMatch(studentAnswer, questionObj) {
     if (questionObj.type === "multiselect") {
@@ -1722,18 +1698,7 @@ function checkAnswerMatch(studentAnswer, questionObj) {
         });
     }
 
-    const studentNorm = normalizeString(studentAnswer);
-    const studentClean = cleanEndPunct(studentNorm);
-
-    for (const acceptable of questionObj.acceptedAnswers) {
-        const accNorm = normalizeString(acceptable);
-        const accClean = cleanEndPunct(accNorm);
-
-        if (studentNorm === accNorm || studentClean === accClean) {
-            return true;
-        }
-    }
-    return false;
+    return HTGrammar.matches(studentAnswer, [questionObj.canonicalAnswer, ...questionObj.acceptedAnswers], { contractions: "be", comma: true });
 }
 
 function getStudentAnswer(qid) {
@@ -1885,6 +1850,7 @@ function gradeAllQuestions() {
             fb.innerHTML = `
                 <div class="fb-status">❌ Chưa chính xác!</div>
                 <div>Câu trả lời của em: <strong>${displayAns}</strong></div>
+                <div>${HTGrammar.escapeHtml(HTGrammar.reason(rawAns, q.acceptedAnswers, { contractions: "be", comma: true }))}</div>
                 <div style="margin-top: 4px;">Đáp án đúng: <strong style="color: #15803d;">${q.canonicalAnswer}</strong></div>
                 <div class="fb-explanation">${q.explanation}</div>
             `;

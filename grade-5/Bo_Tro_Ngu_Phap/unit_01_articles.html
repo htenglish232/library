@@ -740,6 +740,7 @@
     </div>
 
     <!-- JAVASCRIPT LOGIC -->
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         // Global state variable
         let isSubmitted = false;
@@ -760,7 +761,7 @@
 
         // Helper to normalize string matching
         function normalizeStr(str) {
-            return str.trim().replace(/\s+/g, ' ').replace(/[.,!?]$/, '').toLowerCase();
+            return HTGrammar.normalize(str);
         }
 
         function submitWorksheet() {
@@ -843,7 +844,7 @@
                 } else {
                     card.classList.add('incorrect-border');
                     feedback.className = "feedback mt-2 text-xs p-2.5 rounded-lg bg-red-100 text-red-800 font-medium";
-                    feedback.innerHTML = `❌ Đáp án đúng: <b>${ansB[i].g1}</b> ... <b>${ansB[i].g2}</b><br>💡 <i>${ansB[i].exp}</i>`;
+                    feedback.innerHTML = `❌ Đáp án đúng: <b>${ansB[i].g1}</b> ... <b>${ansB[i].g2}</b><br>💡 <i>${ansB[i].exp}</i>${HTGrammar.feedback(HTGrammar.selectedValues(card))}`;
                 }
             }
 
@@ -882,7 +883,7 @@
                 } else {
                     card.classList.add('incorrect-border');
                     feedback.className = "feedback mt-2 text-xs p-2.5 rounded-lg bg-red-100 text-red-800 font-medium";
-                    feedback.innerHTML = `❌ Đáp án đúng: Điền (<b>${ansC[i].g1}</b> / <b>${ansC[i].g2}</b>) & Nối câu dịch: <b>"${ansC[i].trans}"</b><br>💡 <i>${ansC[i].exp}</i>`;
+                    feedback.innerHTML = `❌ Đáp án đúng: Điền (<b>${ansC[i].g1}</b> / <b>${ansC[i].g2}</b>) & Nối câu dịch: <b>"${ansC[i].trans}"</b><br>💡 <i>${ansC[i].exp}</i>${HTGrammar.feedback(HTGrammar.selectedValues(card))}`;
                 }
             }
 
@@ -918,7 +919,7 @@
                 } else {
                     card.classList.add('incorrect-border');
                     feedback.className = "feedback mt-2 text-xs p-2.5 rounded-lg bg-red-100 text-red-800 font-medium";
-                    feedback.innerHTML = `❌ Đáp án đúng: <b>${ansD[i][0]}</b><br>💡 <i>${expD[i]}</i>`;
+                    feedback.innerHTML = `❌ Đáp án đúng: <b>${ansD[i][0]}</b><br>💡 <i>${expD[i]}</i>${HTGrammar.feedback(HTGrammar.selectedValues(card), ansD[i])}`;
                 }
             }
 
@@ -953,7 +954,7 @@
                 } else {
                     card.classList.add('incorrect-border');
                     feedback.className = "feedback mt-2 text-xs p-2.5 rounded-lg bg-red-100 text-red-800 font-medium";
-                    feedback.innerHTML = `❌ Sửa lại đúng: <b>${ansE[i]}</b><br>💡 <i>${expE[i]}</i>`;
+                    feedback.innerHTML = `❌ Sửa lại đúng: <b>${ansE[i]}</b><br>💡 <i>${expE[i]}</i>${HTGrammar.feedback(HTGrammar.selectedValues(card), ansE[i])}`;
                 }
             }
 
