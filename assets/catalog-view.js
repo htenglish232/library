@@ -1,11 +1,27 @@
 import { visibleCatalog } from './catalog-data.js';
-import { renderSchoolFolders, numberSchoolLessons } from './school-folders.js?v=20261024-all-dual';
+import { renderSchoolFolders, numberSchoolLessons } from './school-folders.js?v=20261202-grade6-schools';
 const tabs=document.getElementById('tabs'), content=document.getElementById('content'), search=document.getElementById('search'), empty=document.getElementById('empty'), stats=document.getElementById('stats');
 let current=0;
 let DATA = [];
 const numberedSchools = new Map();
 // Verified from the original HTML h2 and school metadata, not inferred from a filename.
 const verifiedSchoolNames = {'grade-7/De_thi_GHK_1/13_Dao_Su_Tich/13 Dao Su Tich.html': 'THCS Đào Sư Tích'};
+const grade6HkiSchools = {
+  '02': 'THCS Trực Nội',
+  '03': 'THCS Trực Hưng',
+  '04': 'THCS Trực Khang',
+  '05': 'THCS Trực Mỹ',
+  '06': 'THCS Trực Thuận',
+  '07': 'THCS Trực Đại',
+  '09': 'THCS Trực Thái',
+  '10': 'THCS Trực Cường',
+  '11': 'THCS Ninh Cường',
+  '12': 'THCS Trực Hùng'
+};
+const grade6HkiNumber = href => href.match(/^grade-6\/De_thi_cuoi_HK_1\/HT_English_Grade6_HKI_De_(\d{2})\.html$/u)?.[1];
+const isGrade6HkiUnit = unit => unit.name === 'Đề thi cuối học kỳ 1'
+  || (unit.lessons.length > 0 && unit.lessons.every(lesson => grade6HkiNumber(lesson.href)));
+
 function escape(value) { return value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function updateStats() { const total=DATA.reduce((n,g)=>n+g.units.reduce((m,u)=>m+u.lessons.length,0),0); stats.textContent=`${total} bài học`; }
 function toggle(el){ el.classList.toggle('open'); }
@@ -23,11 +39,18 @@ export function render(q=''){
      const groups = [
        {name:'Semester 1', units:g.units.filter(u=>u.name.startsWith('Semester 1 · '))},
        {name:'HTBT Grammar', units:g.units.filter(u=>u.name.startsWith('HTBT · '))},
-       {name:'Đề thi GHK 1', units:g.units.filter(u=>u.type==='exam-folder')},
-       {name:'Đề thi cuối học kỳ 1', units:g.units.filter(u=>u.name==='Đề thi cuối học kỳ 1')},
+       {name:'Đề thi GHK 1', units:g.units.filter(u=>u.type==='exam-folder' && !isGrade6HkiUnit(u))},
+       {name:'Đề thi cuối học kỳ 1', units:g.units.filter(isGrade6HkiUnit), schoolFolders:true},
        {name:'Viết lại câu', units:g.units.filter(u=>u.name==='Viết lại câu')}
      ];
      for (const group of groups) {
+       if (group.schoolFolders) {
+         for (const unit of group.units) {
+           const folder = examSchoolFolder(g, unit, q);
+           if (folder) { found = true; sec.append(folder); }
+         }
+         continue;
+       }
        const matched=group.units.map(u=>({u,lessons:u.lessons.filter(l=>!q || (g.grade+' '+group.name+' '+u.name+' '+l.title).toLowerCase().includes(q.toLowerCase()))})).filter(x=>x.lessons.length);
        if(!matched.length) continue;
        found=true;
@@ -137,6 +160,18 @@ export function setCatalog(data, schemaVersion = 1) {
   const selected = DATA[current]?.grade, query = search.value;
   numberedSchools.clear();
   for (const grade of data) for (const unit of grade.units) {
+    if (grade.grade === 'Grade 6' && isGrade6HkiUnit(unit)) {
+      const schoolNames = {}, examNumbers = {};
+      for (const {href} of unit.lessons) {
+        const number = grade6HkiNumber(href);
+        if (!number) continue;
+        examNumbers[href] = Number(number);
+        if (grade6HkiSchools[number]) schoolNames[href] = grade6HkiSchools[number];
+      }
+      const schools = numberSchoolLessons(unit.lessons, {schoolNames, examNumbers, unclassified: true});
+      for (const {href} of unit.lessons) numberedSchools.set(href, schools);
+      continue;
+    }
     if (unit.type !== 'exam-folder' || !unit.lessons.some(l => /^grade-[678]\//u.test(l.href))) continue;
     const grade67 = unit.lessons.some(l => /^grade-[67]\//u.test(l.href));
     const schools = numberSchoolLessons(unit.lessons, grade67 ? {schoolNames: verifiedSchoolNames, unclassified: true} : {});

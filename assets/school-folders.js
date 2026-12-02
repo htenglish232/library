@@ -42,9 +42,10 @@ export function groupSchoolLessons(lessons, schoolNames = {}) {
 
 // Display metadata only. Feed the complete unit, including hidden lessons, so a
 // filter/search never changes an exam's number. Stored titles/hrefs stay intact.
-export function numberSchoolLessons(lessons, {schoolNames = {}, unclassified = false} = {}) {
-  const explicit = title => {
-    const match = title.match(/^(?:Game\s+)?Đề\s+số\s+([1-9]\d*)\s*[–—-]\s*/iu);
+export function numberSchoolLessons(lessons, {schoolNames = {}, examNumbers = {}, unclassified = false} = {}) {
+  const explicit = lesson => {
+    if (examNumbers[lesson.href]) return examNumbers[lesson.href];
+    const match = lesson.title.match(/^(?:Game\s+)?Đề\s+số\s+([1-9]\d*)\s*[–—-]\s*/iu);
     const number = match && Number(match[1]);
     return Number.isSafeInteger(number) ? number : null;
   };
@@ -57,18 +58,18 @@ export function numberSchoolLessons(lessons, {schoolNames = {}, unclassified = f
   }
   return groups.map(school => {
     const exams = school.lessons.filter(l => l.kind === 'exam');
-    const numbers = new Map(), reserved = new Set(exams.map(l => explicit(l.title)).filter(Boolean));
+    const numbers = new Map(), reserved = new Set(exams.map(l => explicit(l)).filter(Boolean));
     let next = 1;
     for (const exam of exams) {
-      let number = explicit(exam.title);
-      if (number && exams.filter(l => explicit(l.title) === number).length > 1) continue;
+      let number = explicit(exam);
+      if (number && exams.filter(l => explicit(l) === number).length > 1) continue;
       if (!number) { while (reserved.has(next)) next++; number = next++; reserved.add(number); }
       numbers.set(exam.href, number);
     }
     const rows = school.lessons.map((lesson, position) => {
       let exam = lesson.kind === 'exam' ? lesson : null;
       if (!exam) {
-        const path = directory(lesson.href), requested = explicit(lesson.title);
+        const path = directory(lesson.href), requested = explicit(lesson);
         let candidates = exams.filter(e => path && directory(e.href) && path.startsWith(directory(e.href)));
         if (candidates.length) {
           const longest = Math.max(...candidates.map(e => directory(e.href).length));
