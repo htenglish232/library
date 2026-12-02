@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../../assets/grammar-grading.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -914,35 +915,11 @@
 
   // Normalization helper
   function normalizeText(str) {
-    if (!str) return "";
-    return str
-      .replace(/[’']/g, "'") // Normalize apostrophes
-      .replace(/\s+/g, " ")   // Multiple spaces to single
-      .trim()
-      .toLowerCase()
-      .replace(/\s*([?.!,])\s*/g, "$1") // Trim space before/after punctuation
-      .replace(/[.]+$/, ""); // Remove trailing dot for comparison
+      return HTGrammar.normalize(str, { contractions: true });
   }
 
   // Contraction normalizer for comparison
-  function normalizeContractions(str) {
-    let s = normalizeText(str);
-    const map = {
-      "doesn't": "does not",
-      "don't": "do not",
-      "isn't": "is not",
-      "aren't": "are not",
-      "didn't": "did not",
-      "can't": "cannot",
-      "won't": "will not",
-      "wasn't": "was not",
-      "weren't": "were not"
-    };
-    for (const [k, v] of Object.entries(map)) {
-      s = s.replace(new RegExp(k, "g"), v);
-    }
-    return s;
-  }
+
 
   // Shuffle helper
   function shuffleArray(array) {
@@ -1275,11 +1252,7 @@
       const el = document.getElementById(qKey);
       const userVal = el ? el.value.trim() : "";
 
-      // Contraction and text normalization
-      const normUser = normalizeContractions(userVal);
-      const normCanonical = normalizeContractions(answers[qKey].canonical);
-
-      const isCorrect = normUser === normCanonical;
+      const isCorrect = HTGrammar.matches(userVal, answers[qKey].canonical, { contractions: true });
       if (isCorrect) correctCount++;
       renderSingleChoiceFeedback(`feedback-${qKey}`, `card-${qKey}`, userVal, answers[qKey].canonical, answers[qKey].exp, isCorrect);
     }
@@ -1350,7 +1323,7 @@
       fbEl.innerHTML = `
         <div class="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-900 mt-2">
           <div class="font-semibold text-red-700 text-xs">
-            Câu trả lời của em: <span class="font-bold underline">${displayUser}</span> ❌
+            Câu trả lời của em: <span class="font-bold underline">${HTGrammar.escapeHtml(displayUser)}</span> ❌
           </div>
           <div class="font-bold text-emerald-700 text-xs mt-0.5">
             Đáp án đúng: <span class="font-bold">${correctVal}</span> ✅

@@ -701,6 +701,7 @@
         <p class="mt-1">Chúc các em học tập tốt và đạt kết quả cao! ⭐</p>
     </footer>
 
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         // State
         let submitted = false;
@@ -747,8 +748,7 @@
 
         // Helper to normalize input string for soft matching
         function normalizeStr(str) {
-            if (!str) return '';
-            return str.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.,?!]/g, '');
+            return HTGrammar.normalize(str, { period: false });
         }
 
         // Main Evaluation Function
@@ -887,22 +887,22 @@
             // D5: What did they do last week?
             // D6: What did she do this afternoon?
             const dConfig = [
-                { id: 'd2', ans: 'what did he do last night', display: 'What did he do last night?' },
-                { id: 'd3', ans: 'what did you do yesterday', display: 'What did you do yesterday?' },
-                { id: 'd4', ans: 'what did it do this morning', display: 'What did it do this morning?' },
-                { id: 'd5', ans: 'what did they do last week', display: 'What did they do last week?' },
-                { id: 'd6', ans: 'what did she do this afternoon', display: 'What did she do this afternoon?' }
+                { id: 'd2',  display: 'What did he do last night?' },
+                { id: 'd3',  display: 'What did you do yesterday?' },
+                { id: 'd4',  display: 'What did it do this morning?' },
+                { id: 'd5',  display: 'What did they do last week?' },
+                { id: 'd6',  display: 'What did she do this afternoon?' }
             ];
 
             dConfig.forEach(cfg => {
                 totalQuestions++;
-                const val = normalizeStr(document.getElementById(cfg.id).value);
+                const answer = document.getElementById(cfg.id).value;
 
                 const feedbackEl = document.getElementById(`feedback-${cfg.id}`);
                 const itemEl = document.getElementById(`item-${cfg.id}`);
                 feedbackEl.classList.remove('hidden');
 
-                if (val === cfg.ans) {
+                if (HTGrammar.matches(answer, cfg.display)) {
                     correctCount++;
                     itemEl.classList.add('correct-bg');
                     feedbackEl.className = 'text-xs mt-2 p-2 rounded-lg bg-green-100 text-green-800 border border-green-300';
@@ -912,6 +912,7 @@
                     feedbackEl.className = 'text-xs mt-2 p-2 rounded-lg bg-red-100 text-red-800 border border-red-300';
                     feedbackEl.innerHTML = `❌ <strong>Chưa chính xác!</strong><br>
                         • Đáp án đúng: <strong>${cfg.display}</strong><br>
+                        ${HTGrammar.feedback(answer, cfg.display)}
                         • Hướng dẫn: Câu hỏi quá khứ đơn bắt đầu bằng "What did" + chủ ngữ + "do" + trạng ngữ chỉ thời gian.`;
                 }
             });
@@ -924,25 +925,25 @@
             const eConfig = [
                 {
                     id: 'e2',
-                    ans: 'i cleaned my room last sunday',
+
                     display: 'I cleaned my room last Sunday.',
                     exp: 'Trạng ngữ "last Sunday" chỉ quá khứ nên động từ "clean" phải chia ở thì quá khứ đơn thành "cleaned".'
                 },
                 {
                     id: 'e3',
-                    ans: 'what did it do this morning',
+
                     display: 'What did it do this morning?',
                     exp: 'Sau trợ động từ "did" trong câu hỏi thì quá khứ đơn, động từ phải ở dạng nguyên thể "do" (không dùng "does").'
                 },
                 {
                     id: 'e4',
-                    ans: 'she did her homework last night',
+
                     display: 'She did her homework last night.',
                     exp: 'Trạng ngữ "last night" chỉ quá khứ nên động từ "does" phải đổi sang quá khứ là "did".'
                 },
                 {
                     id: 'e5',
-                    ans: 'what did they do yesterday',
+
                     display: 'What did they do yesterday?',
                     exp: 'Sau trợ động từ "did", động từ chính phải về nguyên thể là "do" (không chia "did" 2 lần).'
                 }
@@ -950,13 +951,13 @@
 
             eConfig.forEach(cfg => {
                 totalQuestions++;
-                const val = normalizeStr(document.getElementById(cfg.id).value);
+                const answer = document.getElementById(cfg.id).value;
 
                 const feedbackEl = document.getElementById(`feedback-${cfg.id}`);
                 const itemEl = document.getElementById(`item-${cfg.id}`);
                 feedbackEl.classList.remove('hidden');
 
-                if (val === cfg.ans) {
+                if (HTGrammar.matches(answer, cfg.display)) {
                     correctCount++;
                     itemEl.classList.add('correct-bg');
                     feedbackEl.className = 'text-xs mt-2 p-2 rounded-lg bg-green-100 text-green-800 border border-green-300';
@@ -966,7 +967,7 @@
                     feedbackEl.className = 'text-xs mt-2 p-2 rounded-lg bg-red-100 text-red-800 border border-red-300';
                     feedbackEl.innerHTML = `❌ <strong>Chưa chính xác!</strong><br>
                         • Câu đúng: <strong>${cfg.display}</strong><br>
-                        • Giải thích: ${cfg.exp}`;
+                        • Giải thích: ${cfg.exp}${HTGrammar.feedback(answer, cfg.display)}`;
                 }
             });
 

@@ -635,6 +635,7 @@
         <p>Hotline hỗ trợ: 0962240866</p>
     </footer>
 
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         /*
          * GLOBAL STATE MANAGEMENT
@@ -864,13 +865,7 @@
         }
 
         function normalizeString(str) {
-            if (!str) return "";
-            return str
-                .trim()
-                .toLowerCase()
-                .replace(/’/g, "'") // handle curly apostrophes
-                .replace(/\s+/g, " ") // collapse spaces
-                .replace(/\s+([.,?!])/g, "$1"); // fix spaces before punctuation
+            return HTGrammar.normalize(str);
         }
 
         function submitWorksheet() {
@@ -910,7 +905,7 @@
                 } else {
                     cardEl.classList.add("bg-rose-50", "border-rose-300");
                     fbEl.innerHTML = `
-                        <div class="text-rose-700 font-bold">❌ Em chọn: "${inputEl.value || "(Chưa làm)"}"</div>
+                        <div class="text-rose-700 font-bold">❌ Em chọn: "${HTGrammar.escapeHtml(inputEl.value || "(Chưa làm)")}"</div>
                         <div class="text-slate-800 font-semibold">Đáp án đúng: <span class="text-green-700">${sectionAKey[i].ans}</span></div>
                         <div class="text-slate-500 italic">Giải thích: Quy tắc sở hữu (${sectionAKey[i].hint}).</div>
                     `;
@@ -977,7 +972,7 @@
                 } else {
                     cardEl.classList.add("bg-rose-50", "border-rose-300");
                     fbEl.innerHTML = `
-                        <div class="text-rose-700 font-bold">❌ Em điền: "${inputEl.value || "(Chưa điền)"}"</div>
+                        <div class="text-rose-700 font-bold">❌ Em điền: "${HTGrammar.escapeHtml(inputEl.value || "(Chưa điền)")}"</div>
                         <div class="text-slate-800 font-semibold">Đáp án đúng: <span class="text-green-700">${sectionCKey[i].ans}</span></div>
                         <div class="text-slate-500 italic">Giải thích: ${sectionCKey[i].hint}</div>
                     `;
@@ -1021,7 +1016,7 @@
                 } else {
                     cardEl.classList.add("bg-rose-50", "border-rose-300");
                     fbEl.innerHTML = `
-                        <div class="text-rose-700 font-bold">❌ Em chọn câu hỏi: [${qSelect.value || "?"}] | từ sở hữu: "${wInput.value || "(Chưa điền)"}"</div>
+                        <div class="text-rose-700 font-bold">❌ Em chọn câu hỏi: [${qSelect.value || "?"}] | từ sở hữu: "${HTGrammar.escapeHtml(wInput.value || "(Chưa điền)")}"</div>
                         <div class="text-slate-800 font-semibold">Đáp án đúng: <span class="text-green-700">Câu hỏi ${sectionDKey[i].q}</span> và từ sở hữu: <span class="text-green-700">${sectionDKey[i].w}</span></div>
                         <div class="text-slate-500 italic">Giải thích: ${sectionDKey[i].hint}</div>
                     `;
@@ -1066,9 +1061,10 @@
                 } else {
                     cardEl.classList.add("bg-rose-50", "border-rose-300");
                     fbEl.innerHTML = `
-                        <div class="text-rose-700 font-bold">❌ Câu của em: "${userSentence || "(Chưa làm)"}"</div>
+                        <div class="text-rose-700 font-bold">❌ Câu của em: "${HTGrammar.escapeHtml(userSentence || "(Chưa làm)")}"</div>
                         <div class="text-slate-800 font-semibold">Đáp án đúng: <span class="text-green-700">${item.correct}</span></div>
-                        <div class="text-slate-500 italic">Giải thích: Hãy chú ý thứ tự chủ ngữ, động từ 'to be' và tính từ sở hữu.</div>
+                        <div>${HTGrammar.escapeHtml(HTGrammar.reason(userSentence, item.correct))}</div>
+                        <div class="text-slate-500 italic">Giải thích: ${item.correct.endsWith("?") ? "Dùng Whose + danh từ + is + chủ ngữ? để hỏi đồ vật của ai." : "Hãy chú ý thứ tự chủ ngữ, động từ 'to be' và tính từ sở hữu."}</div>
                     `;
                 }
             });

@@ -283,6 +283,7 @@
     </div>
 
     <!-- JavaScript Logic -->
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         const wordOrderMode = Math.random() < 0.5 ? "click" : "type";
         let submitted = false;
@@ -318,15 +319,15 @@
             { id: "qD2", section: "D", label: "2", type: "wordorder", words: ["some", "chocolate.", "There", "is"], canonicalAnswer: "There is some chocolate.", acceptedAnswers: ["There is some chocolate.", "There is some chocolate"], explanation: "Sắp xếp đúng: There is + some + chocolate." },
             { id: "qD3", section: "D", label: "3", type: "wordorder", words: ["chairs.", "aren't", "any", "There"], canonicalAnswer: "There aren't any chairs.", acceptedAnswers: ["There aren't any chairs.", "There aren't any chairs", "There are not any chairs.", "There are not any chairs"], explanation: "Sắp xếp đúng: There aren't + any + chairs." },
             { id: "qD4", section: "D", label: "4", type: "wordorder", words: ["any", "There", "butter.", "isn't"], canonicalAnswer: "There isn't any butter.", acceptedAnswers: ["There isn't any butter.", "There isn't any butter", "There is not any butter.", "There is not any butter"], explanation: "Sắp xếp đúng: There isn't + any + butter." },
-            { id: "qD5", section: "D", label: "5", type: "wordorder", words: ["there", "Are", "apples?", "any"], canonicalAnswer: "Are there any apples?", acceptedAnswers: ["Are there any apples?", "Are there any apples"], explanation: "Sắp xếp đúng: Are there + any + apples?" },
-            { id: "qD6", section: "D", label: "6", type: "wordorder", words: ["Is", "any", "there", "water?"], canonicalAnswer: "Is there any water?", acceptedAnswers: ["Is there any water?", "Is there any water"], explanation: "Sắp xếp đúng: Is there + any + water?" },
+            { id: "qD5", section: "D", label: "5", type: "wordorder", words: ["there", "Are", "apples?", "any"], canonicalAnswer: "Are there any apples?", acceptedAnswers: ["Are there any apples?"], explanation: "Sắp xếp đúng: Are there + any + apples?" },
+            { id: "qD6", section: "D", label: "6", type: "wordorder", words: ["Is", "any", "there", "water?"], canonicalAnswer: "Is there any water?", acceptedAnswers: ["Is there any water?"], explanation: "Sắp xếp đúng: Is there + any + water?" },
 
             { id: "qE1", section: "E", label: "1", type: "text", prompt: "There aren't any bread.", canonicalAnswer: "There isn't any bread.", acceptedAnswers: ["There isn't any bread.", "There isn't any bread", "There is not any bread.", "There is not any bread"], explanation: "Sửa lỗi: 'bread' không đếm được nên dùng 'There isn't' thay vì 'There aren't'." },
             { id: "qE2", section: "E", label: "2", type: "text", prompt: "There is some notebooks.", canonicalAnswer: "There are some notebooks.", acceptedAnswers: ["There are some notebooks.", "There are some notebooks"], explanation: "Sửa lỗi: 'notebooks' là danh từ số nhiều nên phải dùng 'There are'." },
             { id: "qE3", section: "E", label: "3", type: "text", prompt: "There are some ice cream.", canonicalAnswer: "There is some ice cream.", acceptedAnswers: ["There is some ice cream.", "There is some ice cream"], explanation: "Sửa lỗi: 'ice cream' không đếm được nên dùng 'There is'." },
             { id: "qE4", section: "E", label: "4", type: "text", prompt: "There isn't any pencils.", canonicalAnswer: "There aren't any pencils.", acceptedAnswers: ["There aren't any pencils.", "There aren't any pencils", "There are not any pencils.", "There are not any pencils"], explanation: "Sửa lỗi: 'pencils' là danh từ số nhiều nên dùng 'There aren't'." },
-            { id: "qE5", section: "E", label: "5", type: "text", prompt: "Are there some umbrellas?", canonicalAnswer: "Are there any umbrellas?", acceptedAnswers: ["Are there any umbrellas?", "Are there any umbrellas"], explanation: "Sửa lỗi: Câu nghi vấn phải dùng 'any' thay vì 'some'." },
-            { id: "qE6", section: "E", label: "6", type: "text", prompt: "Are there any butter?", canonicalAnswer: "Is there any butter?", acceptedAnswers: ["Is there any butter?", "Is there any butter"], explanation: "Sửa lỗi: 'butter' không đếm được nên câu hỏi bắt đầu bằng 'Is there'." }
+            { id: "qE5", section: "E", label: "5", type: "text", prompt: "Are there some umbrellas?", canonicalAnswer: "Are there any umbrellas?", acceptedAnswers: ["Are there any umbrellas?"], explanation: "Sửa lỗi: Câu nghi vấn phải dùng 'any' thay vì 'some'." },
+            { id: "qE6", section: "E", label: "6", type: "text", prompt: "Are there any butter?", canonicalAnswer: "Is there any butter?", acceptedAnswers: ["Is there any butter?"], explanation: "Sửa lỗi: 'butter' không đếm được nên câu hỏi bắt đầu bằng 'Is there'." }
         ];
 
         const TOTAL_QUESTIONS = questionsData.length;
@@ -617,16 +618,7 @@
         }
 
         function normalizeAnswer(str) {
-            if (!str) return "";
-            return str.toString()
-                .toLowerCase()
-                .replace(/[’']/g, "'")
-                .replace(/\s+/g, " ")
-                .replace(/\s*([?.!,])\s*/g, "$1")
-                .replace(/\.$/, "")
-                .replace(/aren't/g, "are not")
-                .replace(/isn't/g, "is not")
-                .trim();
+            return HTGrammar.normalize(str, { contractions: "be", comma: true });
         }
 
         function getStudentAnswer(q) {
@@ -716,7 +708,8 @@
                         const dispAns = answered ? rawAns : "Chưa làm";
                         feedback.innerHTML = `
                             <strong>❌ Chưa chính xác</strong><br>
-                            <span>Câu trả lời của em: <strong>${dispAns}</strong></span><br>
+                            <span>Câu trả lời của em: <strong>${HTGrammar.escapeHtml(dispAns)}</strong></span><br>
+                            <div>${HTGrammar.escapeHtml(HTGrammar.reason(rawAns, q.acceptedAnswers || q.correctAnswer, { contractions: "be", comma: true }))}</div>
                             <span>Đáp án đúng: <strong class="text-emerald-700">${q.correctAnswer || q.canonicalAnswer}</strong></span>
                             <div class="mt-1 text-slate-600"><strong>Giải thích:</strong> ${q.explanation}</div>
                         `;

@@ -109,6 +109,7 @@
             
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs sm:text-sm">
                 <!-- Verb pairs with audio -->
+                <script src="../../assets/grammar-grading.js"></script>
                 <script>
                     const verbs = [
                         ['have', 'had'], ['get', 'got'], ['see', 'saw'], ['take', 'took'],
@@ -779,10 +780,6 @@
         }
 
         // Clean user string for matching
-        function normalizeStr(str) {
-            return str.trim().toLowerCase().replace(/\s+/g, ' ');
-        }
-
         // Main Submit function
         function submitWorksheet() {
             if (submitted) return;
@@ -799,10 +796,9 @@
                 const containerElem = document.getElementById(containerId);
                 const feedbackElem = document.getElementById(feedbackId);
 
-                const userVal = normalizeStr(inputElem.value);
                 const info = answerKeys[key];
                 
-                const isCorrect = info.answer.includes(userVal);
+                const isCorrect = HTGrammar.matches(inputElem.value, info.answer);
 
                 // Disable input
                 inputElem.disabled = true;
@@ -818,7 +814,7 @@
                     feedbackElem.className = "feedback mt-2 text-xs p-2 rounded-lg bg-green-100 text-green-900 border border-green-300";
                     feedbackElem.innerHTML = `
                         <div class="font-bold flex items-center gap-1"><i class="fa-solid fa-circle-check text-green-600"></i> Đúng rồi! ✅</div>
-                        <div>Em chọn: <span class="font-semibold">${inputElem.value}</span></div>
+                        <div>Em trả lời: <span class="font-semibold">${HTGrammar.escapeHtml(inputElem.value)}</span></div>
                         <div class="text-slate-600 mt-1">💡 ${info.exp}</div>
                     `;
                 } else {
@@ -826,7 +822,7 @@
                     feedbackElem.className = "feedback mt-2 text-xs p-2 rounded-lg bg-red-100 text-red-900 border border-red-300";
                     feedbackElem.innerHTML = `
                         <div class="font-bold flex items-center gap-1"><i class="fa-solid fa-circle-xmark text-red-600"></i> Chưa chính xác ❌</div>
-                        <div>Em chọn: <span class="line-through font-semibold">${inputElem.value || '(Bỏ trống)'}</span></div>
+                        <div>Em trả lời: <span class="line-through font-semibold">${HTGrammar.escapeHtml(inputElem.value || '(Bỏ trống)')}</span></div>
                         <div>Đáp án đúng: <strong class="text-green-700">${expectedDisplay}</strong> ✅</div>
                         <div class="text-slate-700 mt-1">💡 <strong>Giải thích:</strong> ${info.exp}</div>
                     `;

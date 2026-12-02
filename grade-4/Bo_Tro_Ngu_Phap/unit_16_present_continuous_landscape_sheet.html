@@ -625,6 +625,7 @@
     </div>
 
     <!-- Application Engine Script -->
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         /* =========================================================
            DATA & QUESTION DEFINITIONS
@@ -644,15 +645,15 @@
             q8: { type: "text", canonical: "are they doing", accepted: ["are they doing", "are they doing?", "are the seven dwarfs doing", "are the seven dwarfs doing?"], section: "c", explanation: "Câu trả lời là 'They are working' ➜ Câu hỏi: 'What are they doing?'" },
             q9: { type: "text", canonical: "is swimming", accepted: ["is swimming", "is swimming?"], section: "c", explanation: "Câu trả lời là 'Kate is swimming' ➜ Câu hỏi: 'Who is swimming?'" },
             q10: { type: "text", canonical: "are you doing", accepted: ["are you doing", "are you doing?"], section: "c", explanation: "Câu trả lời là 'We are riding bikes' ➜ Câu hỏi: 'What are you doing?'" },
-            q11: { type: "wo", words: ["an email?", "Who", "writing", "is"], canonical: "Who is writing an email?", accepted: ["Who is writing an email?", "Who is writing an email"], section: "d", explanation: "Cấu trúc Who: Who + is + V-ing + tân ngữ? ➜ 'Who is writing an email?'" },
-            q12: { type: "wo", words: ["the cat", "is", "doing?", "What"], canonical: "What is the cat doing?", accepted: ["What is the cat doing?", "What is the cat doing"], section: "d", explanation: "Cấu trúc What: What + is + S + doing? ➜ 'What is the cat doing?'" },
-            q13: { type: "wo", words: ["is", "driving", "Who", "a car?"], canonical: "Who is driving a car?", accepted: ["Who is driving a car?", "Who is driving a car"], section: "d", explanation: "Cấu trúc Who: Who + is + V-ing + tân ngữ? ➜ 'Who is driving a car?'" },
-            q14: { type: "wo", words: ["your parents", "doing?", "are", "What"], canonical: "What are your parents doing?", accepted: ["What are your parents doing?", "What are your parents doing"], section: "d", explanation: "Cấu trúc What: What + are + S (số nhiều) + doing? ➜ 'What are your parents doing?'" },
-            q15: { type: "text", canonical: "What is she doing?", accepted: ["What is she doing?", "What is she doing"], section: "e", explanation: "Động từ 'do' sau 'What is she' phải chuyển thành 'doing' ➜ 'What is she doing?'" },
+            q11: { type: "wo", words: ["an email?", "Who", "writing", "is"], canonical: "Who is writing an email?", accepted: ["Who is writing an email?"], section: "d", explanation: "Cấu trúc Who: Who + is + V-ing + tân ngữ? ➜ 'Who is writing an email?'" },
+            q12: { type: "wo", words: ["the cat", "is", "doing?", "What"], canonical: "What is the cat doing?", accepted: ["What is the cat doing?"], section: "d", explanation: "Cấu trúc What: What + is + S + doing? ➜ 'What is the cat doing?'" },
+            q13: { type: "wo", words: ["is", "driving", "Who", "a car?"], canonical: "Who is driving a car?", accepted: ["Who is driving a car?"], section: "d", explanation: "Cấu trúc Who: Who + is + V-ing + tân ngữ? ➜ 'Who is driving a car?'" },
+            q14: { type: "wo", words: ["your parents", "doing?", "are", "What"], canonical: "What are your parents doing?", accepted: ["What are your parents doing?"], section: "d", explanation: "Cấu trúc What: What + are + S (số nhiều) + doing? ➜ 'What are your parents doing?'" },
+            q15: { type: "text", canonical: "What is she doing?", accepted: ["What is she doing?"], section: "e", explanation: "Động từ 'do' sau 'What is she' phải chuyển thành 'doing' ➜ 'What is she doing?'" },
             q16: { type: "text", canonical: "She is studying.", accepted: ["She is studying.", "She is studying", "She's studying.", "She's studying"], section: "e", explanation: "Động từ to be 'is' phải đứng trước V-ing 'studying' ➜ 'She is studying.'" },
-            q17: { type: "text", canonical: "Who is watching TV?", accepted: ["Who is watching TV?", "Who is watching TV"], section: "e", explanation: "Hỏi người làm hành động phải dùng từ 'Who', không dùng 'What' ➜ 'Who is watching TV?'" },
+            q17: { type: "text", canonical: "Who is watching TV?", accepted: ["Who is watching TV?"], section: "e", explanation: "Hỏi người làm hành động phải dùng từ 'Who', không dùng 'What' ➜ 'Who is watching TV?'" },
             q18: { type: "text", canonical: "Linda is watching TV.", accepted: ["Linda is watching TV.", "Linda is watching TV"], section: "e", explanation: "Thiếu động từ to be 'is' sau chủ ngữ 'Linda' ➜ 'Linda is watching TV.'" },
-            q19: { type: "text", canonical: "Who is listening to music?", accepted: ["Who is listening to music?", "Who is listening to music"], section: "e", explanation: "Động từ sau 'Who is' phải thêm đuôi -ing ➜ 'Who is listening to music?'" },
+            q19: { type: "text", canonical: "Who is listening to music?", accepted: ["Who is listening to music?"], section: "e", explanation: "Động từ sau 'Who is' phải thêm đuôi -ing ➜ 'Who is listening to music?'" },
             q20: { type: "text", canonical: "Tom is listening to music.", accepted: ["Tom is listening to music.", "Tom is listening to music"], section: "e", explanation: "Chủ ngữ 'Tom' là số ít nên dùng 'is', không dùng 'are' ➜ 'Tom is listening to music.'" }
         };
 
@@ -751,16 +752,7 @@
            INPUT TRACKING & PROGRESS
            ========================================================= */
         function normalize(str) {
-            if (!str) return "";
-            let s = str.toString().trim().replace(/’/g, "'").toLowerCase();
-            s = s.replace(/\bi'm\b/g, "i am")
-                 .replace(/\bthey're\b/g, "they are")
-                 .replace(/\bhe's\b/g, "he is")
-                 .replace(/\bshe's\b/g, "she is")
-                 .replace(/\bit's\b/g, "it is")
-                 .replace(/\s+/g, " ")
-                 .replace(/[.]/g, "");
-            return s.trim();
+            return HTGrammar.normalize(str, { contractions: "be" });
         }
 
         function getUserAnswer(qId) {
@@ -858,8 +850,9 @@
                     card.classList.add('wrong-card');
                     fb.className = "text-xs p-2.5 rounded-lg bg-rose-100 text-rose-950 border border-rose-300 block space-y-1";
                     fb.innerHTML = `
-                        <div>❌ <strong>Câu trả lời của bạn:</strong> ${rawAns || "<em>Chưa làm</em>"}</div>
-                        <div>💡 <strong>Đáp án đúng:</strong> <span class="font-bold text-blue-900">${item.canonical}</span></div>
+                        <div>❌ <strong>Câu trả lời của bạn:</strong> ${rawAns ? HTGrammar.escapeHtml(rawAns) : "<em>Chưa làm</em>"}</div>
+                        <div>${HTGrammar.escapeHtml(HTGrammar.reason(rawAns, item.accepted, { contractions: "be" }))}</div>
+                                    <div>💡 <strong>Đáp án đúng:</strong> <span class="font-bold text-blue-900">${item.canonical}</span></div>
                         <div class="text-slate-600">${item.explanation}</div>
                     `;
                 }

@@ -249,6 +249,7 @@
         <p class="mt-1">Hotline Hỗ Trợ: 0962240866</p>
     </footer>
 
+    <script src="../../assets/grammar-grading.js"></script>
     <script>
         // State Variable
         let isSubmitted = false;
@@ -511,7 +512,7 @@
                 } else {
                     feedback.innerHTML = `
                         <div class="text-xs text-red-600 font-medium">
-                            ❌ Em chọn: ${userVal || '(Chưa chọn)'}<br/>
+                            ❌ Em chọn: ${HTGrammar.escapeHtml(userVal || '(Chưa chọn)')}<br/>
                             ✅ Đáp án: <span class="font-bold text-slate-800">${item.correct}</span>
                         </div>
                     `;
@@ -523,7 +524,7 @@
                 totalQuestions++;
                 const input = document.getElementById(`input-${item.id}`);
                 const feedback = document.getElementById(`feedback-${item.id}`);
-                const userVal = input.value.trim().toLowerCase();
+                const userVal = HTGrammar.normalize(input.value);
 
                 feedback.classList.remove('hidden');
                 if (userVal === item.correct.toLowerCase()) {
@@ -536,7 +537,7 @@
                 } else {
                     feedback.innerHTML = `
                         <div class="bg-red-50 p-2 rounded-lg border border-red-100 text-xs text-red-700 space-y-1">
-                            <div>❌ Em điền: <span class="font-bold">${userVal || '(Để trống)'}</span></div>
+                            <div>❌ Em điền: <span class="font-bold">${HTGrammar.escapeHtml(userVal || '(Để trống)')}</span></div>
                             <div>✅ Đáp án đúng: <span class="font-bold text-emerald-700">${item.correct}</span></div>
                             <div class="text-slate-600 font-normal">💡 Giải thích: ${item.explain}</div>
                         </div>
@@ -549,14 +550,14 @@
                 // Past item
                 totalQuestions++;
                 const inputPast = document.getElementById(`input-${item.id}-past`);
-                const userPast = inputPast.value.trim().toLowerCase();
+                const userPast = HTGrammar.normalize(inputPast.value);
                 const isPastCorrect = (userPast === item.past.correct.toLowerCase());
                 if (isPastCorrect) correctCount++;
 
                 // Present item
                 totalQuestions++;
                 const inputPres = document.getElementById(`input-${item.id}-pres`);
-                const userPres = inputPres.value.trim().toLowerCase();
+                const userPres = HTGrammar.normalize(inputPres.value);
                 const isPresCorrect = (userPres === item.pres.correct.toLowerCase());
                 if (isPresCorrect) correctCount++;
 
@@ -572,8 +573,8 @@
                 } else {
                     feedback.innerHTML = `
                         <div class="bg-red-50 p-2.5 rounded-lg border border-red-100 text-xs text-slate-700 space-y-1">
-                            <div>Past: ${isPastCorrect ? '✅' : `❌ Em điền "${userPast || '...'}" -> Đáp án đúng: <b class="text-emerald-700">${item.past.correct}</b>`}</div>
-                            <div>Now: ${isPresCorrect ? '✅' : `❌ Em điền "${userPres || '...'}" -> Đáp án đúng: <b class="text-emerald-700">${item.pres.correct}</b>`}</div>
+                            <div>Past: ${isPastCorrect ? '✅' : `❌ Em điền "${HTGrammar.escapeHtml(userPast || '...')}" -> Đáp án đúng: <b class="text-emerald-700">${item.past.correct}</b>`}</div>
+                            <div>Now: ${isPresCorrect ? '✅' : `❌ Em điền "${HTGrammar.escapeHtml(userPres || '...')}" -> Đáp án đúng: <b class="text-emerald-700">${item.pres.correct}</b>`}</div>
                             <div class="text-slate-600 font-normal mt-1">💡 Giải thích: ${item.explain}</div>
                         </div>
                     `;
@@ -587,17 +588,16 @@
                 const feedback = document.getElementById(`feedback-${item.id}`);
                 
                 // Normalize spacing & punctuation
-                const cleanUser = input.value.trim().replace(/\s+/g, ' ');
-                const cleanCorrect = item.correct.trim().replace(/\s+/g, ' ');
+                const cleanUser = input.value;
 
                 feedback.classList.remove('hidden');
-                if (cleanUser.toLowerCase() === cleanCorrect.toLowerCase()) {
+                if (HTGrammar.matches(cleanUser, item.correct)) {
                     correctCount++;
                     feedback.innerHTML = `<div class="text-emerald-600 font-bold text-xs">✅ Đúng! "${item.correct}"</div>`;
                 } else {
                     feedback.innerHTML = `
                         <div class="bg-red-50 p-2.5 rounded-lg border border-red-100 text-xs text-slate-700 space-y-1">
-                            <div>❌ Em viết: <span class="font-bold text-red-600">${cleanUser || '(Để trống)'}</span></div>
+                            <div>❌ Em viết: <span class="font-bold text-red-600">${HTGrammar.escapeHtml(cleanUser || '(Để trống)')}</span></div>
                             <div>✅ Câu đúng: <span class="font-bold text-emerald-700">${item.correct}</span></div>
                             <div class="text-slate-600">💡 Ghi nhớ: ${item.explain}</div>
                         </div>
@@ -611,17 +611,16 @@
                 const input = document.getElementById(`input-${item.id}`);
                 const feedback = document.getElementById(`feedback-${item.id}`);
 
-                const cleanUser = input.value.trim().replace(/\s+/g, ' ');
-                const cleanCorrect = item.correct.trim().replace(/\s+/g, ' ');
+                const cleanUser = input.value;
 
                 feedback.classList.remove('hidden');
-                if (cleanUser.toLowerCase() === cleanCorrect.toLowerCase()) {
+                if (HTGrammar.matches(cleanUser, item.correct)) {
                     correctCount++;
                     feedback.innerHTML = `<div class="text-emerald-600 font-bold text-xs">✅ Chính xác!</div>`;
                 } else {
                     feedback.innerHTML = `
                         <div class="bg-red-50 p-2.5 rounded-lg border border-red-100 text-xs text-slate-700 space-y-1">
-                            <div>❌ Em viết: <span class="font-bold text-red-600">${cleanUser || '(Để trống)'}</span></div>
+                            <div>❌ Em viết: <span class="font-bold text-red-600">${HTGrammar.escapeHtml(cleanUser || '(Để trống)')}</span></div>
                             <div>✅ Sửa lại đúng: <span class="font-bold text-emerald-700">${item.correct}</span></div>
                             <div class="text-slate-600">💡 Giải thích lỗi: ${item.explain}</div>
                         </div>
