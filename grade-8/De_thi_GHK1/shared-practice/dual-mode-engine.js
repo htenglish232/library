@@ -318,7 +318,7 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden){sound?.stop();pauseAudio();persist();}});
   // Presentation only; existing answer/progress/audio handlers remain owners.
   let presentationURL=null;
-  try{if(engineScriptURL)presentationURL=new URL('./minimal-ui.js?v=20261028-all',engineScriptURL);}catch{ /* Preserve the core UI when no asset base can resolve. */ }
+  try{if(engineScriptURL)presentationURL=new URL('./minimal-ui.js?v=20261202-grade6-hki',engineScriptURL);}catch{ /* Preserve the core UI when no asset base can resolve. */ }
   if(presentationURL){
   document.documentElement.dataset.minimalUi='all-grades';
   import(presentationURL.href)

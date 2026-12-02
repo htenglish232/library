@@ -2,6 +2,7 @@ import {GRADE7_DUAL_ID,GRADE7_DUAL_LINKS} from './grade7-dual-links.js';
 import {GRADE6_DUAL_ID, GRADE6_DUAL_LINKS} from './grade6-dual-links.js';
 import {GRADE8_PILOT_DUAL_ID, GRADE8_PILOT_DUAL_LINKS, GRADE8_REMAINING_DUAL_ID, GRADE8_REMAINING_DUAL_LINKS} from './grade8-dual-links.js';
 import { LEGACY_RELEASE_IDS, storedCatalogData } from './catalog-data.js?v=20261128-grade3-review';
+import { GRADE6_HKI_GAMES_RELEASE_ID, grade6HkiGameAdditions } from './grade6-hki-games.js';
 export const RELEASE_ID = '946b05b6d128cd88ac8ba09431cb645ae80a453d';
 // Newly published main-branch links; never writes to Firebase.
 // Existing server titles, visibility, custom items and ordering are preserved.
@@ -155,6 +156,7 @@ const RELEASE_BATCHES = [
   {id: GRADE3_GRAMMAR_RELEASE_ID, additions: GRADE3_GRAMMAR_ADDITIONS},
   {id: GRADE6_REWRITE_RELEASE_ID, additions: GRADE6_REWRITE_ADDITIONS},
   {id: GRADE6_HKI_RELEASE_ID, additions: GRADE6_HKI_ADDITIONS},
+  {id: GRADE6_HKI_GAMES_RELEASE_ID, additions: grade6HkiGameAdditions},
   {id: RELEASE_ID, additions: GRAMMAR_ADDITIONS},
   {id: IELTS_RELEASE_ID, additions: [{
     grade: 'Apps for IELTS', unit: 'IELTS Writing',

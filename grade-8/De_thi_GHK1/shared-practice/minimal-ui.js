@@ -64,7 +64,7 @@ export function setupMinimalUI({data=window.HT_PRACTICE_DATA||window.HT_GAME_SOU
     $('question-layout').classList.toggle('with-passage',!!html);
     if(html){
       if(passage.innerHTML!==html)passage.innerHTML=html;
-      highlightBlank(metadata.clozeMarkers[q.id]);
+      highlightBlank(metadata?.clozeMarkers?.[q.id]);
       if(readingKey===html)passage.scrollTop=savedReadingScroll;
       else passage.scrollTop=0;
     }
