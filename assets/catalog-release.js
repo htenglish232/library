@@ -85,6 +85,11 @@ const GRADE6_REWRITE_ADDITIONS = [{
   grade: 'Grade 6', unit: 'Viết lại câu',
   lesson: {title: 'Game Chém Hoa Quả – Viết lại câu (70 câu)', href: 'grade-6/viet-lai-cau/game-chem-hoa-qua.html'}
 }];
+const GRADE6_HKI_RELEASE_ID = '969c0d0bb3bc4221588d4f3b8b23743d44acdd9a';
+const GRADE6_HKI_ADDITIONS = ['01', '02', '03', '04', '05', '06', '07', '09', '10', '11', '12'].map(number => ({
+  grade: 'Grade 6', unit: 'Đề thi cuối học kỳ 1',
+  lesson: {title: `Đề ${number}`, href: `grade-6/De_thi_cuoi_HK_1/HT_English_Grade6_HKI_De_${number}.html`}
+}));
 const GRADE3_EXAM_RELEASE_ID = LEGACY_RELEASE_IDS.grade3Exam;
 const GRADE3_EXAM_ADDITIONS = [{
   grade: 'Grade 3', unit: 'ĐỀ THI GHK 1',
@@ -149,6 +154,7 @@ const RELEASE_BATCHES = [
   {id: GRADE3_GHK1_MORE_RELEASE_ID, additions: GRADE3_GHK1_MORE_ADDITIONS},
   {id: GRADE3_GRAMMAR_RELEASE_ID, additions: GRADE3_GRAMMAR_ADDITIONS},
   {id: GRADE6_REWRITE_RELEASE_ID, additions: GRADE6_REWRITE_ADDITIONS},
+  {id: GRADE6_HKI_RELEASE_ID, additions: GRADE6_HKI_ADDITIONS},
   {id: RELEASE_ID, additions: GRAMMAR_ADDITIONS},
   {id: IELTS_RELEASE_ID, additions: [{
     grade: 'Apps for IELTS', unit: 'IELTS Writing',
