@@ -1,11 +1,15 @@
 import { visibleCatalog } from './catalog-data.js';
-import { renderSchoolFolders, numberSchoolLessons } from './school-folders.js?v=20261024-all-dual';
+import { renderSchoolFolders, numberSchoolLessons } from './school-folders.js?v=20261202-grade6-games';
+import { GRADE6_HKI_UNIT, grade6HkiExamPath, grade6HkiGamePath, grade6HkiNumber, grade6HkiSchools } from './grade6-hki-games.js';
 const tabs=document.getElementById('tabs'), content=document.getElementById('content'), search=document.getElementById('search'), empty=document.getElementById('empty'), stats=document.getElementById('stats');
 let current=0;
 let DATA = [];
 const numberedSchools = new Map();
 // Verified from the original HTML h2 and school metadata, not inferred from a filename.
 const verifiedSchoolNames = {'grade-7/De_thi_GHK_1/13_Dao_Su_Tich/13 Dao Su Tich.html': 'THCS Đào Sư Tích'};
+const isGrade6HkiUnit = unit => unit.name === GRADE6_HKI_UNIT
+  || (unit.lessons.length > 0 && unit.lessons.every(lesson => grade6HkiNumber(lesson.href)));
+
 function escape(value) { return value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function updateStats() { const total=DATA.reduce((n,g)=>n+g.units.reduce((m,u)=>m+u.lessons.length,0),0); stats.textContent=`${total} bài học`; }
 function toggle(el){ el.classList.toggle('open'); }
@@ -18,15 +22,23 @@ export function render(q=''){
    b.onclick=()=>{current=gi;render(search.value)}; tabs.appendChild(b);
    const sec=document.createElement('section'); sec.className='grade-section'+(gi===current?' active':'');
    if(gi!==current){ content.appendChild(sec); return; }
-   // Grade 6: four top-level folders; preserve all original Unit lessons inside them.
+   // Grade 6: group resources into top-level folders while preserving their original lessons.
    if (g.grade === 'Grade 6') {
      const groups = [
        {name:'Semester 1', units:g.units.filter(u=>u.name.startsWith('Semester 1 · '))},
        {name:'HTBT Grammar', units:g.units.filter(u=>u.name.startsWith('HTBT · '))},
-       {name:'Đề thi GHK 1', units:g.units.filter(u=>u.type==='exam-folder')},
+       {name:'Đề thi GHK 1', units:g.units.filter(u=>u.type==='exam-folder' && !isGrade6HkiUnit(u))},
+       {name:GRADE6_HKI_UNIT, units:g.units.filter(isGrade6HkiUnit), schoolFolders:true},
        {name:'Viết lại câu', units:g.units.filter(u=>u.name==='Viết lại câu')}
      ];
      for (const group of groups) {
+       if (group.schoolFolders) {
+         for (const unit of group.units) {
+           const folder = examSchoolFolder(g, unit, q);
+           if (folder) { found = true; sec.append(folder); }
+         }
+         continue;
+       }
        const matched=group.units.map(u=>({u,lessons:u.lessons.filter(l=>!q || (g.grade+' '+group.name+' '+u.name+' '+l.title).toLowerCase().includes(q.toLowerCase()))})).filter(x=>x.lessons.length);
        if(!matched.length) continue;
        found=true;
@@ -136,6 +148,19 @@ export function setCatalog(data, schemaVersion = 1) {
   const selected = DATA[current]?.grade, query = search.value;
   numberedSchools.clear();
   for (const grade of data) for (const unit of grade.units) {
+    if (grade.grade === 'Grade 6' && isGrade6HkiUnit(unit)) {
+      const schoolNames = {}, examNumbers = {}, pairedExams = {};
+      for (const {href} of unit.lessons) {
+        const number = grade6HkiNumber(href);
+        if (!number) continue;
+        examNumbers[href] = Number(number);
+        if (href === grade6HkiGamePath(number)) pairedExams[href] = grade6HkiExamPath(number);
+        if (grade6HkiSchools[number]) schoolNames[href] = grade6HkiSchools[number];
+      }
+      const schools = numberSchoolLessons(unit.lessons, {schoolNames, examNumbers, pairedExams, unclassified: true});
+      for (const {href} of unit.lessons) numberedSchools.set(href, schools);
+      continue;
+    }
     if (unit.type !== 'exam-folder' || !unit.lessons.some(l => /^grade-[678]\//u.test(l.href))) continue;
     const grade67 = unit.lessons.some(l => /^grade-[67]\//u.test(l.href));
     const schools = numberSchoolLessons(unit.lessons, grade67 ? {schoolNames: verifiedSchoolNames, unclassified: true} : {});
