@@ -1,12 +1,16 @@
 import { visibleCatalog } from './catalog-data.js';
 import { renderSchoolFolders, numberSchoolLessons } from './school-folders.js?v=20261202-grade6-games';
 import { GRADE6_HKI_UNIT, grade6HkiExamPath, grade6HkiGamePath, grade6HkiNumber, grade6HkiSchools } from './grade6-hki-games.js';
+import { grade7HkiExamPairs, grade7HkiSchoolNames } from './grade7-hki-games.js';
 const tabs=document.getElementById('tabs'), content=document.getElementById('content'), search=document.getElementById('search'), empty=document.getElementById('empty'), stats=document.getElementById('stats');
 let current=0;
 let DATA = [];
 const numberedSchools = new Map();
 // Verified from the original HTML h2 and school metadata, not inferred from a filename.
-const verifiedSchoolNames = {'grade-7/De_thi_GHK_1/13_Dao_Su_Tich/13 Dao Su Tich.html': 'THCS Đào Sư Tích'};
+const verifiedSchoolNames = {
+  'grade-7/De_thi_GHK_1/13_Dao_Su_Tich/13 Dao Su Tich.html': 'THCS Đào Sư Tích',
+  ...grade7HkiSchoolNames
+};
 const isGrade6HkiUnit = unit => unit.name === GRADE6_HKI_UNIT
   || (unit.lessons.length > 0 && unit.lessons.every(lesson => grade6HkiNumber(lesson.href)));
 
@@ -163,7 +167,9 @@ export function setCatalog(data, schemaVersion = 1) {
     }
     if (unit.type !== 'exam-folder' || !unit.lessons.some(l => /^grade-[678]\//u.test(l.href))) continue;
     const grade67 = unit.lessons.some(l => /^grade-[67]\//u.test(l.href));
-    const schools = numberSchoolLessons(unit.lessons, grade67 ? {schoolNames: verifiedSchoolNames, unclassified: true} : {});
+    const schools = numberSchoolLessons(unit.lessons, grade67 ? {
+      schoolNames: verifiedSchoolNames, pairedExams: grade7HkiExamPairs, unclassified: true
+    } : {});
     for (const lesson of unit.lessons) numberedSchools.set(lesson.href, schools);
   }
   DATA = visibleCatalog(data);

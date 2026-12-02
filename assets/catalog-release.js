@@ -3,6 +3,7 @@ import {GRADE6_DUAL_ID, GRADE6_DUAL_LINKS} from './grade6-dual-links.js';
 import {GRADE8_PILOT_DUAL_ID, GRADE8_PILOT_DUAL_LINKS, GRADE8_REMAINING_DUAL_ID, GRADE8_REMAINING_DUAL_LINKS} from './grade8-dual-links.js';
 import { LEGACY_RELEASE_IDS, storedCatalogData } from './catalog-data.js?v=20261128-grade3-review';
 import { GRADE6_HKI_GAMES_RELEASE_ID, grade6HkiGameAdditions } from './grade6-hki-games.js';
+import { GRADE7_HKI_RELEASE_ID, grade7HkiExamAdditions, GRADE7_HKI_GAMES_RELEASE_ID, grade7HkiGameAdditions } from './grade7-hki-games.js';
 export const RELEASE_ID = '946b05b6d128cd88ac8ba09431cb645ae80a453d';
 // Newly published main-branch links; never writes to Firebase.
 // Existing server titles, visibility, custom items and ordering are preserved.
@@ -148,22 +149,6 @@ const GRADE3_GRAMMAR_ADDITIONS = [
   grade: 'Grade 3', unit: 'Grammar',
   lesson: {title, href: `grade-3/HT_English_Grade_3_Grammar/HTML_Output/${file}`}
 }));
-const GRADE7_HKI_RELEASE_ID = 'd4affe5c282bad42bd0ae3726ddb6532bb35a103';
-const GRADE7_HKI_ADDITIONS = [
-  'THCS Trực Thanh',
-  'THCS Trực Nội',
-  'THCS Trực Hưng',
-  'THCS Trực Khang',
-  'THCS Trực Mỹ',
-  'THCS Trực Thuận',
-  'THCS Trực Thái',
-  'THCS Trực Cường',
-  'THCS Ninh Cường',
-  'THCS Trực Hùng',
-].map(school => ({
-  grade: 'Grade 7', unit: 'Đề thi cuối học kỳ 1', unitType: 'exam-folder',
-  lesson: {title: school, href: 'grade-7/De_thi_HHK_1/' + school.replaceAll(' ', '_') + '.html'}
-}));
 const RELEASE_BATCHES = [
   {id: GRADE5_HKI_RELEASE_ID, additions: GRADE5_HKI_ADDITIONS},
   {id: GRADE3_EXAM_RELEASE_ID, additions: GRADE3_EXAM_ADDITIONS},
@@ -189,7 +174,8 @@ const RELEASE_BATCHES = [
   {id: GRADE8_REMAINING_DUAL_ID, additions: GRADE8_REMAINING_DUAL_LINKS},
   {id: GRADE6_DUAL_ID, additions: GRADE6_DUAL_LINKS},
   {id: GRADE7_DUAL_ID, additions: GRADE7_DUAL_LINKS},
-  {id: GRADE7_HKI_RELEASE_ID, additions: GRADE7_HKI_ADDITIONS}
+  {id: GRADE7_HKI_RELEASE_ID, additions: grade7HkiExamAdditions},
+  {id: GRADE7_HKI_GAMES_RELEASE_ID, additions: grade7HkiGameAdditions}
 ];
 export const RELEASE_IDS = RELEASE_BATCHES.map(batch => batch.id);
 export const RELEASE_ADDITIONS = RELEASE_BATCHES.flatMap(batch => batch.additions);
