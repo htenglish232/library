@@ -3,7 +3,7 @@ import { doc, onSnapshot } from './firebase-sdk.js';
 import { setupLogin, observeAccess, showSession, explainAuthError } from './session.js';
 import { releaseCatalogView } from './catalog-release.js?v=20261202-grade7-games';
 import { decodeCatalog } from './catalog-data.js?v=20261128-grade3-review';
-import { setCatalog, clearCatalog } from './catalog-view.js?v=grade7-hki-print';
+import { setCatalog, clearCatalog } from './catalog-view.js?v=grade6-hki-print';
 
 setupLogin();
 let generation = 0, loadedFor = null, stopCatalog = () => {};

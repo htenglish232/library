@@ -1,5 +1,45 @@
-(() => {
+function initTeacherPrint(EXAM, PRINT_LAYOUT) {
   if (document.documentElement.dataset.examMode !== 'teacher') return;
+
+  const byId = id => document.getElementById(id);
+  const letters = 'ABCD';
+  function node(tag, text, className) {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  }
+  function richText(element, text) {
+    const stack = [element];
+    const entities = { amp: '&', lt: '<', gt: '>' };
+    for (const part of text.split(/(<\/?[ubi]>)/)) {
+      if (/^<[ubi]>$/.test(part)) {
+        const tag = node(part[1]);
+        stack.at(-1).append(tag);
+        stack.push(tag);
+      } else if (/^<\/[ubi]>$/.test(part)) {
+        if (stack.length > 1) stack.pop();
+      } else {
+        stack.at(-1).append(part.replace(/&(amp|lt|gt);/g, (_, value) => entities[value]));
+      }
+    }
+  }
+  function richBlock(tag, text, className) {
+    const element = node(tag, undefined, className);
+    richText(element, text);
+    return element;
+  }
+  function buildSourceTable([labels, entries]) {
+    const table = node('table', undefined, 'source-table');
+    const heading = table.createTHead().insertRow();
+    labels.forEach(label => heading.append(richBlock('th', label)));
+    const row = table.createTBody().insertRow();
+    entries.forEach(lines => {
+      const cell = row.insertCell();
+      lines.forEach(line => cell.append(richBlock('p', line)));
+    });
+    return table;
+  }
 
   const root = byId('teacher-print');
   const form = byId('paper-options-form');
@@ -29,7 +69,7 @@
   function tasksFor(section, code) {
     const tasks = [...section.tasks];
     // Some source files put the second sentence-order item in an untitled record.
-    if (section.letter === 'D' && !tasks[1].title && tasks[1].questions.every(q => q.type === 'order')) {
+    if (section.letter === 'D' && tasks[1] && !tasks[1].title && tasks[1].questions.every(q => q.type === 'order')) {
       tasks.splice(0, 2, { ...tasks[0], questions: [...tasks[0].questions, ...tasks[1].questions] });
     }
     return tasks.map(task => {
@@ -51,9 +91,10 @@
     return { options: order.map(label => q.options[q.labels.indexOf(label)]), keys: gradingKeys.map(mapped), official: mapped(q.official) };
   }
 
-  function ruledLine(text) {
+  function ruledLine(text, punctuation) {
     const line = node('p', text, 'paper-rule');
     line.append(node('span'));
+    if (punctuation) line.append(punctuation);
     return line;
   }
 
@@ -65,7 +106,7 @@
     const prompt = node('p', undefined, 'paper-prompt');
     prompt.append(node('b', label + '. '));
     const onlyNumber = !q.prompt || new RegExp('^<b>Question ' + q.label + '</b>$').test(q.prompt);
-    const promptText = EXAM.number === '05' && q.id === 31 ? q.prompt.replace(/\s+Trang 3\/4\s*$/, '') : q.prompt;
+    const promptText = source.grade !== 6 && EXAM.number === '05' && q.id === 31 ? q.prompt.replace(/\s+Trang 3\/4\s*$/, '') : q.prompt;
     if (!onlyNumber) richText(prompt, promptText);
     item.append(prompt);
     if (q.notice) {
@@ -81,14 +122,14 @@
     }
     if (options?.length && q.type !== 'tf') {
       const choices = node('div', undefined, 'paper-options');
-      const maxLength = Math.max(...options.map(text => cleanDisplay(text).trim().length));
+      const maxLength = Math.max(...options.map(text => richBlock('span', text).textContent.trim().length));
       const columns = q.type === 'order' ? 1 : maxLength <= 26 ? options.length : 2;
       choices.style.setProperty('--option-columns', columns);
       options.forEach((text, index) => {
         const option = node('p');
         option.dataset.option = q.labels[index];
         option.append(node('b', q.labels[index] + '. '));
-        const optionText = EXAM.number === '05' && q.id === 12 ? text.replace(/\s+MÔN: TIẾNG ANH LỚP 7[\s\S]*$/, '') : text;
+        const optionText = source.grade !== 6 && EXAM.number === '05' && q.id === 12 ? text.replace(/\s+MÔN: TIẾNG ANH LỚP 7[\s\S]*$/, '') : text;
         richText(option, optionText);
         choices.append(option);
       });
@@ -97,7 +138,7 @@
     }
     if (q.type === 'rewrite' || (q.type === 'gap' && !/_{2,}|\u2026{2,}|\.{4,}/.test(q.prompt)) ||
         (q.type === 'order' && !options?.length && !/_{8,}|\u2026{5,}|\.{8,}/.test(q.prompt))) {
-      item.append(ruledLine(q.starter ?? ''));
+      item.append(ruledLine(q.starter ?? '', q.givenPunctuation));
     }
     return { item, answer: q.pending ? official + ' · Chờ xác minh' : keys.join(' / ') };
   }
@@ -147,6 +188,7 @@
     const page = node('article', undefined, 'exam-paper');
     page.dataset.section = section.letter;
     page.dataset.school = EXAM.number;
+    if (source.grade) page.dataset.grade = source.grade;
     page.dataset.code = code;
     page.setAttribute('aria-label', 'Mã đề ' + code + ', trang ' + (index + 1) + ' trên 4');
     const header = node('header', undefined, 'paper-heading');
@@ -255,7 +297,12 @@
     player.preload = 'none';
     player.src = 'assets/audio/' + task.audio[0];
     tracks.append(node('p', task.audioTitle || 'Bài nghe ' + (index + 1)), player);
-    for (const [label, seconds] of task.audioCues ?? []) tracks.append(button(label, () => { player.currentTime = seconds; }));
+    for (const [label, seconds] of task.audioCues ?? []) {
+      const cue = node('button', label);
+      cue.type = 'button';
+      cue.addEventListener('click', () => { player.currentTime = seconds; });
+      tracks.append(cue);
+    }
   });
   open.addEventListener('click', chooseCount);
   byId('back-to-paper-options').addEventListener('click', chooseCount);
@@ -263,4 +310,6 @@
   byId('preview-before-print').addEventListener('click', () => form.requestSubmit());
   print.addEventListener('click', () => window.print());
   root.hidden = false;
-})();
+}
+
+if (typeof EXAM !== 'undefined' && typeof PRINT_LAYOUT !== 'undefined') initTeacherPrint(EXAM, PRINT_LAYOUT);
