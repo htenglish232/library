@@ -95,7 +95,7 @@ export function numberSchoolLessons(lessons, {schoolNames = {}, examNumbers = {}
   });
 }
 
-export function renderSchoolFolders(lessons, query = '', context = '', groups = groupSchoolLessons(lessons)) {
+export function renderSchoolFolders(lessons, query = '', context = '', groups = groupSchoolLessons(lessons), printableExamPaths) {
   const fragment = document.createDocumentFragment();
   const needle = query.toLocaleLowerCase('vi').trim();
   let visibleSchools = 0, unclassifiedCount = 0;
@@ -137,6 +137,14 @@ export function renderSchoolFolders(lessons, query = '', context = '', groups = 
         container = pairs.get(lesson.examNumber);
       }
       container.append(link);
+      if (lesson.kind === 'exam' && printableExamPaths?.has(lesson.href)) {
+        const printLink = document.createElement('a');
+        printLink.className = 'exam-print-link';
+        printLink.href = `${lesson.href}?mode=teacher`;
+        printLink.textContent = 'In đề';
+        printLink.setAttribute('aria-label', `In đề – ${school.name}`);
+        container.append(printLink);
+      }
     }
     folder.append(resources); fragment.append(folder);
   }

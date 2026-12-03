@@ -1,0 +1,119 @@
+[data-exam-mode="teacher"] body > :not(#teacher-print) { display: none !important; }
+    [data-exam-mode="teacher"] { background: #f4f5ef; }
+    #teacher-print { padding: clamp(1rem, 4vw, 3rem); color: #183734; }
+    #teacher-print [hidden] { display: none !important; }
+    .paper-tools { max-width: 210mm; margin: 0 auto 1.5rem; background: white; border: 1px solid #d8e2d7; border-radius: 20px; box-shadow: 0 14px 36px #123c2b0d; }
+    .teacher-brand { display: flex; align-items: center; gap: .9rem; padding: 1rem clamp(1rem, 4vw, 2rem); }
+    .teacher-brand img { width: 85px; height: 48px; object-fit: contain; object-position: center; }
+    .teacher-brand strong { font-size: .85rem; letter-spacing: .10em; }
+    .teacher-brand p { font-size: .85rem; color: #526a60; }
+    .teacher-intro { display: grid; grid-template-columns: 1.35fr 1fr; align-items: end; gap: clamp(1.2rem, 4vw, 3rem); padding: clamp(1.4rem, 4vw, 2.4rem); background: #113f39; color: #fffdf3; }
+    .teacher-subject { color: #e9dba9; text-transform: uppercase; font-size: .76rem; font-weight: 700; letter-spacing: .14em; }
+    .teacher-intro h1 { margin: .5rem 0 .85rem; font: 700 clamp(1.9rem, 5vw, 2.45rem)/1.08 Georgia, serif; letter-spacing: -.025em; }
+    .teacher-facts, .teacher-sections { list-style: none; margin: 0; padding: 0; }
+    .teacher-facts { display: flex; flex-wrap: wrap; gap: .4rem .8rem; font-size: .82rem; color: #e2efe6; }
+    .teacher-facts li + li::before { content: '·'; margin-right: .8rem; color: #e9dba9; }
+    .teacher-sections { border-top: 1px solid #ffffff38; font-size: .86rem; }
+    .teacher-sections li { display: flex; align-items: center; gap: .7rem; padding: .42rem 0; border-bottom: 1px solid #ffffff38; }
+    .teacher-sections b { color: #e9dba9; }
+    .teacher-actions { padding: 1rem clamp(1rem, 4vw, 2rem) 1.35rem; }
+    .teacher-actions > .paper-controls:first-child { margin-top: 0; }
+    .teacher-actions p, .teacher-actions details { margin-top: .65rem; }
+    .teacher-actions #paper-status:empty { display: none; }
+    .teacher-actions #paper-status { padding: .55rem .75rem; background: #eff6eb; border-radius: 7px; }
+    .paper-tools select { padding: .45rem .6rem; margin-left: .4rem; border: 1px solid #98b0a6; border-radius: 6px; color: inherit; background: white; }
+    .paper-tools button { border: 1px solid #a2b8ad; color: #183734; background: #fff; }
+    .paper-tools .primary { border-color: #196052; color: white; background: #196052; }
+    .paper-tools button:hover:not(:disabled) { background: #edf4ee; }
+    .paper-tools .primary:hover:not(:disabled) { background: #113f39; }
+    .paper-tools summary { cursor: pointer; width: fit-content; font-weight: 600; }
+    .paper-tools audio { display: block; width: min(100%, 24rem); margin-block: .4rem; }
+    .paper-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: .75rem; }
+    @media screen and (max-width: 550px) { .teacher-intro { grid-template-columns: 1fr; } }
+    #paper-preview { overflow-x: auto; padding-bottom: .5rem; }
+    .exam-paper {
+      box-sizing: border-box; width: 210mm; height: 297mm; padding: 12mm 14mm;
+      display: flex; flex-direction: column; margin: 0 auto 1rem;
+      color: #121212; background: #fff; box-shadow: 0 1px 6px #25375038;
+      font: var(--paper-type, 12.5pt)/1.26 "Times New Roman", serif;
+    }
+    .exam-paper[data-section="A"] { --paper-type: 13.5pt; --question-gap: 5mm; --task-gap: 5mm; }
+    .exam-paper[data-section="B"] { --paper-type: 12.5pt; --question-gap: 2.4mm; }
+    .exam-paper[data-section="C"] { --paper-type: 12.5pt; --question-gap: 2.4mm; }
+    .exam-paper[data-section="D"] { --paper-type: 13.5pt; --question-gap: 4.8mm; --task-gap: 4mm; }
+    .exam-paper p { white-space: pre-line; }
+    .paper-heading { padding-bottom: 2.5mm; border-bottom: .35mm solid; }
+    .paper-heading-top { display: flex; justify-content: space-between; gap: 3mm; font: 700 11pt/1.2 Arial, sans-serif; }
+    .paper-heading h2 { margin: 1.4mm 0 0; font: 700 14pt/1.22 Arial, sans-serif; }
+    .paper-identity { padding: 3.5mm 0 1mm; }
+    .paper-identity-fields { display: grid; grid-template-columns: 2fr .65fr 1.15fr; column-gap: 4mm; }
+    .paper-identity-fields p, .paper-writing p { display: flex; align-items: baseline; gap: 1.2mm; }
+    .paper-identity-fields span, .paper-writing span { flex: 1; min-width: 6mm; border-bottom: .25mm dotted; }
+    .paper-part { padding-top: 3.2mm; }
+    .paper-part h3 { font: 700 13pt/1.25 Arial, sans-serif; margin-bottom: 2.2mm; }
+    .paper-task { margin-top: var(--task-gap, 2.6mm); }
+    .paper-task h4 { font: inherit; font-weight: 700; margin-bottom: 2mm; }
+    .paper-passage { border-left: .4mm solid #696969; padding-left: 2.7mm; margin: 2.3mm 0; }
+    .paper-question { margin: 0 0 var(--question-gap); break-inside: avoid; }
+    .paper-prompt { margin-bottom: .4mm; }
+    .paper-options { display: grid; grid-template-columns: repeat(var(--option-columns, 2), minmax(0, 1fr)); gap: .25mm 3mm; padding-left: 4.5mm; }
+    .paper-question-inline { display: grid; grid-template-columns: 29mm 1fr; align-items: baseline; }
+    .paper-question-inline .paper-options { padding-left: 0; }
+    .paper-options p { white-space: normal; overflow-wrap: anywhere; }
+    .paper-options .paper-option-extra { display: block; white-space: pre-line; }
+    .paper-question img { display: block; max-width: 60mm; max-height: 23mm; object-fit: contain; margin: 1mm 0; }
+    .paper-writing { margin: 3mm 0 4mm; }
+    .paper-writing p { min-height: 8.5mm; }
+    .paper-extra-writing { margin-top: 2mm; }
+    .paper-extra-writing span { display: block; height: 8mm; border-bottom: .25mm dotted; }
+    .paper-footer { display: flex; justify-content: space-between; gap: 3mm; border-top: .25mm solid; padding-top: 2mm; margin-top: auto; font: 10pt/1.15 Arial, sans-serif; }
+    @page teacher-exam { size: A4 portrait; margin: 0; }
+    @media print {
+      html[data-exam-mode="teacher"], [data-exam-mode="teacher"] body { background: white; margin: 0; padding: 0; }
+      #teacher-print { padding: 0; }
+      #teacher-print .paper-tools { display: none !important; }
+      #paper-preview { overflow: visible; padding: 0; }
+      .exam-paper { page: teacher-exam; margin: 0; height: 296mm; box-shadow: none; break-inside: avoid; }
+      .exam-paper + .exam-paper { page-break-before: always; break-before: page; }
+    }
+  
+.exam-paper[data-school] {
+  --paper-type: 12pt;
+  --question-gap: 2.5mm;
+  --task-gap: 3.2mm;
+  line-height: 1.22;
+}
+.exam-paper[data-school][data-section="A"] { --paper-type: 12pt; --question-gap: 3mm; }
+.exam-paper[data-school][data-section="B"] { --paper-type: 12pt; --question-gap: 2.3mm; }
+.exam-paper[data-school][data-section="C"] { --paper-type: 11.5pt; --question-gap: 1.5mm; }
+.exam-paper[data-school="12"][data-section="C"] { --paper-type: 11pt; --question-gap: 1.25mm; }
+.exam-paper[data-school][data-section="D"] { --paper-type: 12pt; --question-gap: 2mm; }
+.exam-paper[data-school] .paper-heading h2 { font: bold 14pt/1.15 "Times New Roman", serif; }
+.exam-paper[data-school] .paper-heading > p { font-weight: bold; margin-top: 1mm; }
+.exam-paper[data-school] .paper-part h3 { font: bold 13pt/1.18 "Times New Roman", serif; }
+.exam-paper[data-school] .paper-part h5 { font: inherit; font-weight: 700; margin: 1.7mm 0 1mm; }
+.exam-paper[data-school] .paper-task h4 { margin-bottom: 1.25mm; }
+.exam-paper[data-school] .paper-question-inline { grid-template-columns: 9mm 1fr; }
+.exam-paper[data-school] .paper-passage p + p { margin-top: 1.1mm; }
+.paper-rule { display: flex; align-items: baseline; gap: 1.2mm; min-height: 5mm; }
+.paper-rule span { flex: 1; min-width: 6mm; border-bottom: .25mm dotted; }
+.paper-example { margin-bottom: 1.8mm; }
+.paper-sign { display: table; border: .35mm solid; text-align: center; padding: 1.5mm 4mm; margin: 1mm 0; }
+.paper-sign p:first-child { font-weight: bold; }
+.paper-true-false { width: 100%; border-collapse: collapse; margin-block: 1.5mm 2.5mm; }
+.paper-true-false :is(th, td) { border: .2mm solid #555; padding: 1mm 1.6mm; }
+.paper-true-false th { text-align: left; }
+.paper-true-false :is(th, td):not(:first-child) { width: 10mm; text-align: center; }
+.paper-true-false .paper-question { margin: 0; }
+.exam-paper[data-school] .paper-extra-writing { margin-top: auto; }
+.exam-paper[data-school] .paper-extra-writing span { height: 7mm; }
+.exam-paper[data-school][data-section="D"] .paper-footer { margin-top: 6mm; }
+.teacher-print-launch { margin-left: auto; flex-shrink: 0; }
+@media screen and (max-width: 550px) {
+  .teacher-brand { flex-wrap: wrap; }
+  .teacher-print-launch { margin-left: 0; }
+}
+.paper-key-code { margin-top: 1rem; border-top: 1px solid #d8e2d7; padding-top: .65rem; }
+.paper-key-code h2 { font-size: 1.1rem; }
+.paper-key-code h3 { font-size: .9rem; margin-top: .5rem; }
+.paper-key-code ul { display: flex; gap: .2rem 1rem; flex-wrap: wrap; margin: .3rem 0 .55rem; padding: 0; list-style: none; }
