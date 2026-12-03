@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đề số 11 – Ninh Cường · Tiếng Anh lớp 8 HKI · HT English Center</title>
+  <link rel="stylesheet" href="assets/exam.css">
+  <script defer src="assets/exam-11.js"></script>
+  <script defer src="assets/exam.js"></script>
+</head>
+<body>
+  <div id="welcome" class="welcome">
+    <section class="welcome-card" aria-labelledby="welcome-title">
+      <header class="welcome-brand">
+        <img src="assets/ht-logo.webp" alt="Logo HT English Center">
+        <strong>HT ENGLISH CENTER</strong>
+        <p>SĐT: 0962240866</p>
+        <h1 id="welcome-title">ĐỀ ÔN TẬP CUỐI HỌC KỲ I – TIẾNG ANH 8</h1>
+        <p><b>ĐỀ SỐ 11 – NINH CƯỜNG</b></p>
+      </header>
+      <form id="student-form">
+        <div class="welcome-grid">
+          <label><span>Họ và tên</span><input id="student-name" type="text" required autocomplete="name" maxlength="120"></label>
+          <label><span>Lớp</span><input id="student-class" type="text" required maxlength="40"></label>
+          <label><span>Giáo viên chủ nhiệm</span><input id="student-teacher" type="text" required maxlength="120"></label>
+        </div>
+        <p class="error" id="student-error" role="alert" hidden>Vui lòng điền đầy đủ họ tên, lớp và giáo viên chủ nhiệm.</p>
+        <button class="primary" id="start" type="submit">Bắt đầu làm bài</button>
+      </form>
+      <section id="exam-resume" hidden aria-label="Bài đã lưu">
+        <p id="resume-description"></p>
+        <div class="actions">
+          <button type="button" class="primary" id="resume-exam">Tiếp tục</button>
+          <button type="button" id="restart-saved-exam">Bắt đầu lại</button>
+        </div>
+      </section>
+      <noscript><p>Vui lòng bật JavaScript để làm bài và xem kết quả.</p></noscript>
+    </section>
+  </div>
+  <div class="page" id="exam-page" hidden>
+    <header class="hero work-title">
+      <div class="title-area">
+        <h1>ĐỀ ÔN TẬP CUỐI HỌC KỲ I – TIẾNG ANH 8</h1>
+        <p>Đề số 11 – Ninh Cường · 60 phút</p>
+      </div>
+      <p id="work-identity"></p>
+    </header>
+    <main id="exam" hidden>
+      <div class="statusbar">
+        <nav id="section-nav" aria-label="Đi đến phần thi"></nav>
+        <p id="progress" aria-live="polite"></p>
+        <div class="exam-actions">
+          <button id="submit" type="button">Nộp bài</button>
+          <button id="view-results" type="button" aria-haspopup="dialog" hidden>Xem kết quả</button>
+          <button id="reset-exam" type="button" aria-haspopup="dialog">Làm lại</button>
+        </div>
+      </div>
+      <div class="sections" id="sections"></div>
+    </main>
+    <noscript><p>Vui lòng bật JavaScript để làm bài và xem kết quả.</p></noscript>
+  </div>
+  <dialog id="result-screen" class="result-screen" aria-label="Phiếu kết quả bài kiểm tra">
+    <nav class="result-tabs" aria-label="Điều hướng kết quả">
+      <button id="result-tab" type="button" aria-controls="results" aria-pressed="true" autofocus>Kết quả</button>
+      <button id="solution-tab" type="button" aria-controls="solutions" aria-pressed="false">Xem lời giải</button>
+      <button id="return-to-exam" type="button">Xem lại bài làm</button>
+      <button id="reset-result" type="button">Làm lại</button>
+    </nav>
+    <div class="result-content">
+      <section id="results" aria-labelledby="results-title"></section>
+      <section id="solutions" aria-labelledby="solutions-title" hidden></section>
+    </div>
+  </dialog>
+  <dialog id="confirmation" aria-labelledby="confirm-title" aria-describedby="confirm-summary">
+    <h2 id="confirm-title">Xác nhận nộp bài</h2>
+    <p id="confirm-summary"></p>
+    <p id="confirm-warning">Sau khi nộp, câu trả lời sẽ được khóa và lời giải sẽ hiện ra.</p>
+    <div class="actions">
+      <button id="cancel-submit" type="button" autofocus>Tiếp tục làm bài</button>
+      <button id="confirm-submit" class="primary" type="button">Xác nhận nộp</button>
+    </div>
+  </dialog>
+</body>
+</html>
