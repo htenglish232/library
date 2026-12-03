@@ -8,7 +8,7 @@ export function isGameLesson(lesson) {
 function schoolIdentity(lesson, schoolNames = {}) {
   const parts = lesson.title.split(' · ');
   let name = schoolNames[lesson.href] || (parts.length > 1 ? parts.at(-1) : lesson.title);
-  const recognized = !!schoolNames[lesson.href] || parts.length > 1 || /^(?:THCS|THPT|Tiểu học)\s/iu.test(name);
+  const recognized = !!schoolNames[lesson.href] || parts.length > 1 || /^(?:THCS|THPT|Tiểu học)\s/iu.test(name) || /^Đề\s+\d+\s*[–—-]\s*(?:THCS|THPT|Tiểu học)\s/iu.test(name);
   name = name.replace(/^(?:Game\s+)?Đề\s+số\s+\d+\s*[–—-]\s*/iu, '').replace(/\s*\(\d+\s*câu\)\s*$/iu, '').replace(/\s*\(\d+\)\s*$/u, '').trim();
   if(isGameLesson(lesson))name=name.replace(/\s*\(2\s+chế\s+độ\)\s*$/iu,'').trim();
   const key = name.normalize('NFC').replace(/^THCS\s+/iu, '').replace(/\s+/gu, ' ').toLocaleLowerCase('vi');
@@ -85,7 +85,7 @@ export function numberSchoolLessons(lessons, {schoolNames = {}, examNumbers = {}
       }
       const examNumber = exam && numbers.get(exam.href);
       const title = lessonTitle(lesson);
-      const displayTitle = examNumber && (school.name.startsWith('THCS ') || school.unclassified)
+      const displayTitle = lesson.href.startsWith('grade-8/De_thi_HKK_1/') ? title : examNumber && (school.name.startsWith('THCS ') || school.unclassified)
         ? `${lesson.kind === 'game' ? 'Game đề' : 'Đề'} số ${examNumber} – ${school.unclassified ? 'Chưa phân loại' : school.name}` : title;
       return {...lesson, displayTitle, unclassified: !!school.unclassified, examNumber: examNumber || null, examHref: exam?.href || null, position};
     });
