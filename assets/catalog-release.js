@@ -149,6 +149,22 @@ const GRADE3_GRAMMAR_ADDITIONS = [
   grade: 'Grade 3', unit: 'Grammar',
   lesson: {title, href: `grade-3/HT_English_Grade_3_Grammar/HTML_Output/${file}`}
 }));
+const GRADE8_HKI_RELEASE_ID = '8ac1ef40d93a662e019b7ed1f3b9c4876ac052dde';
+const GRADE8_HKI_ADDITIONS = [
+  ['01', 'Trực Thanh'],
+  ['02', 'Trực Nội'],
+  ['03', 'Trực Hưng'],
+  ['04', 'Trực Khang'],
+  ['05', 'Trực Mỹ'],
+  ['06', 'Trực Thuận'],
+  ['09', 'Trực Thái'],
+  ['10', 'Trực Cường'],
+  ['11', 'Ninh Cường'],
+  ['12', 'Trực Hùng']
+].map(([number, school]) => ({
+  grade: 'Grade 8', unit: 'ĐỀ THI CUỐI HỌC KỲ I', unitType: 'exam-folder',
+  lesson: {title: `Đề ${number} – THCS ${school}`, href: `grade-8/De_thi_HKK_1/HT_English_Grade8_HKI_De_${number}.html`}
+}));
 const RELEASE_BATCHES = [
   {id: GRADE5_HKI_RELEASE_ID, additions: GRADE5_HKI_ADDITIONS},
   {id: GRADE3_EXAM_RELEASE_ID, additions: GRADE3_EXAM_ADDITIONS},
@@ -175,7 +191,8 @@ const RELEASE_BATCHES = [
   {id: GRADE6_DUAL_ID, additions: GRADE6_DUAL_LINKS},
   {id: GRADE7_DUAL_ID, additions: GRADE7_DUAL_LINKS},
   {id: GRADE7_HKI_RELEASE_ID, additions: grade7HkiExamAdditions},
-  {id: GRADE7_HKI_GAMES_RELEASE_ID, additions: grade7HkiGameAdditions}
+  {id: GRADE7_HKI_GAMES_RELEASE_ID, additions: grade7HkiGameAdditions},
+  {id: GRADE8_HKI_RELEASE_ID, additions: GRADE8_HKI_ADDITIONS}
 ];
 export const RELEASE_IDS = RELEASE_BATCHES.map(batch => batch.id);
 export const RELEASE_ADDITIONS = RELEASE_BATCHES.flatMap(batch => batch.additions);
@@ -201,7 +218,7 @@ export function addReleaseLessons(serverData, applied = []) {
       const prefix = patch.lesson.href.slice(0, patch.lesson.href.lastIndexOf('/') + 1);
       let grade = data.find(g => g.grade === patch.grade) || data.find(g => g.units.some(u => u.lessons.some(l => lessonKey(l.href).startsWith(prefix))));
       if (!grade) { grade = {grade: patch.grade, units: []}; data.push(grade); }
-      let unit = grade.units.find(u => u.name === patch.unit) || grade.units.find(u => u.lessons.some(l => lessonKey(l.href).startsWith(prefix)));
+      let unit = grade.units.find(u => u.name === patch.unit) || (id === GRADE8_HKI_RELEASE_ID ? null : grade.units.find(u => u.lessons.some(l => lessonKey(l.href).startsWith(prefix))));
       if (!unit) { unit = {name: patch.unit, ...(patch.unitType ? {type: patch.unitType} : {}), lessons: []}; grade.units.push(unit); }
       const before = unit.lessons.findIndex(l => l.href === patch.before);
       unit.lessons.splice(before < 0 ? unit.lessons.length : before, 0, structuredClone(patch.lesson));
