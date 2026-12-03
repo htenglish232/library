@@ -18,3 +18,9 @@
 @media(max-width:600px){.school-summary{padding:15px;gap:10px;flex-wrap:wrap}.school-name{font-size:15px}.school-resources{padding:12px;grid-template-columns:1fr}.school-count{font-size:11px}.exam-school-folder>.folder-body{padding:5px 12px 12px}}
 @media(prefers-reduced-motion:reduce){.school-summary:before{transition:none}}
 @media(max-width:600px){.exam-pair{grid-template-columns:1fr}}
+.exam-pair:has(>.exam-print-link){grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.exam-pair:has(>.exam-print-link):not(:has(>.game-resource)){grid-template-columns:minmax(0,1fr) auto}
+.exam-print-link{display:grid;place-items:center;align-self:stretch;min-height:44px;border:1px solid #b9cfe9;border-radius:12px;padding:9px 16px;background:#eef6ff;color:#0a4c90;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap}
+.exam-print-link:hover{background:#dbeeff;border-color:#8fb6e3}
+.exam-print-link:focus-visible{outline:3px solid #0b63ce;outline-offset:2px}
+@media(max-width:600px){.exam-pair:has(>.exam-print-link){grid-template-columns:minmax(0,1fr) auto;gap:8px}.exam-pair:has(>.exam-print-link)>.game-resource{grid-column:1/-1}.exam-print-link{padding-inline:11px}}

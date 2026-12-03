@@ -1,11 +1,12 @@
 import { visibleCatalog } from './catalog-data.js';
-import { renderSchoolFolders, numberSchoolLessons } from './school-folders.js?v=20261202-grade6-games';
+import { renderSchoolFolders, numberSchoolLessons } from './school-folders.js?v=grade7-hki-print';
 import { GRADE6_HKI_UNIT, grade6HkiExamPath, grade6HkiGamePath, grade6HkiNumber, grade6HkiSchools } from './grade6-hki-games.js';
-import { grade7HkiExamPairs, grade7HkiSchoolNames } from './grade7-hki-games.js';
+import { grade7HkiExams, grade7HkiExamPairs, grade7HkiSchoolNames } from './grade7-hki-games.js';
 const tabs=document.getElementById('tabs'), content=document.getElementById('content'), search=document.getElementById('search'), empty=document.getElementById('empty'), stats=document.getElementById('stats');
 let current=0;
 let DATA = [];
 const numberedSchools = new Map();
+const printableGrade7Exams = new Set(grade7HkiExams.map(({ source }) => source));
 // Verified from the original HTML h2 and school metadata, not inferred from a filename.
 const verifiedSchoolNames = {
   'grade-7/De_thi_GHK_1/13_Dao_Su_Tich/13 Dao Su Tich.html': 'THCS Đào Sư Tích',
@@ -137,7 +138,9 @@ export function render(q=''){
  empty.style.display=found?'none':'block';
 }
 function examSchoolFolder(grade, unit, query) {
-  const schools = renderSchoolFolders(unit.lessons, query, `${grade.grade} ${unit.name}`, numberedSchools.get(unit.lessons[0]?.href));
+  const groups = numberedSchools.get(unit.lessons[0]?.href);
+  const printableExams = grade.grade === 'Grade 7' ? printableGrade7Exams : undefined;
+  const schools = renderSchoolFolders(unit.lessons, query, `${grade.grade} ${unit.name}`, groups, printableExams);
   if (!schools.count) return null;
   const folder = document.createElement('details'); folder.className = 'folder exam-school-folder'; folder.open = !!query;
   const head = document.createElement('summary'); head.className = 'folder-head';
