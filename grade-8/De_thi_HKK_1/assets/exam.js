@@ -1,7 +1,8 @@
 // The data-facing pieces below are used with the exam template's shared UI.
 const sectionsData = EXAM.sections;
 const questions = sectionsData.flatMap(section => section.tasks.flatMap(task => task.questions));
-const storageKey = 'ht-english-grade8-hki-2025-de-' + EXAM.number;
+const legacyStorageKey = 'ht-english-grade8-hki-2025-de-' + EXAM.number;
+let storageKey = legacyStorageKey;
 const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const statuses = { correct: 'Đúng', wrong: 'Sai', blank: 'Chưa làm', pending: 'Chờ xác minh' };
 const statusKeys = ['correct', 'wrong', 'blank', 'pending'];
@@ -821,16 +822,31 @@ function resetAttempt() {
   saveAttempt();
 }
 
-function readAttempt(storage) {
+function readAttempt(storage, key = storageKey) {
   try {
-    return JSON.parse(window[storage].getItem(storageKey));
+    return JSON.parse(window[storage].getItem(key));
   } catch {
     return null;
   }
 }
 
-const saved = readAttempt('localStorage') ?? readAttempt('sessionStorage');
-if (saved?.student?.name && saved.student.className && Array.isArray(saved.answers)) {
+function savedAttempt(key) {
+  const saved = readAttempt('localStorage', key) ?? readAttempt('sessionStorage', key);
+  if (saved?.student?.name && saved.student.className && Array.isArray(saved.answers)) return saved;
+}
+
+function resumeAttempt(saved, identity) {
+  student = identity ? { ...saved.student, name: identity.name, className: identity.className } : saved.student;
+  byId('exam-resume').hidden = true;
+  openExam(true);
+  rows.forEach((row, index) => row.restore(saved.answers[index]));
+  if (saved.submitted) finish(false);
+  else showProgress();
+}
+
+function initializeManualAttempt() {
+  const saved = savedAttempt(legacyStorageKey);
+  if (!saved) return;
   const panel = byId('exam-resume');
   panel.hidden = false;
   byId('student-form').hidden = true;
@@ -841,14 +857,29 @@ if (saved?.student?.name && saved.student.className && Array.isArray(saved.answe
     panel.hidden = true;
     openExam(true);
   }
-  byId('resume-exam').addEventListener('click', () => {
-    startSaved();
-    rows.forEach((row, index) => row.restore(saved.answers[index]));
-    if (saved.submitted) finish(false);
-    else showProgress();
-  });
+  byId('resume-exam').addEventListener('click', () => resumeAttempt(saved));
   byId('restart-saved-exam').addEventListener('click', () => {
     askConfirmation('Xác nhận làm lại', 'Em có muốn xóa đáp án và kết quả đã lưu?', '',
       'Làm lại bài', () => { startSaved(); saveAttempt(); });
   });
 }
+
+function openStudentPilotExam(identity) {
+  if (!identity) {
+    initializeManualAttempt();
+    return;
+  }
+  storageKey = `${legacyStorageKey}:${identity.uid}`;
+  const legacy = savedAttempt(legacyStorageKey);
+  const sameStudent = legacy?.student.name === identity.name && legacy.student.className === identity.className;
+  const saved = savedAttempt(storageKey) ?? (sameStudent ? legacy : undefined);
+  if (saved) {
+    resumeAttempt(saved, identity);
+  } else {
+    student = { name: identity.name, className: identity.className, teacher: '', date: dateFormat.format(new Date()) };
+    openExam(true);
+  }
+  saveAttempt();
+}
+
+if (!document.querySelector('[data-student-worksheet]')) initializeManualAttempt();
