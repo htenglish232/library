@@ -454,6 +454,11 @@ with sync_playwright() as p:
     context,exercise=new_page()
     url='grade-7/De_thi_GHK_1/1_THCS_Truc_Thai/1%20THCS%20Truc%20Thai.html'
     assert exercise.goto(BASE+url).status==200
+    expect(exercise.locator('#student-access')).to_be_visible()
+    expect(exercise.locator('.question-card').first).to_be_hidden()
+    login(exercise,'active@example.test')
+    assert exercise.goto(BASE+url).status==200
+    expect(exercise.locator('#student-access')).to_be_hidden()
     assert exercise.locator('.question-card').count()>0
     exercise.locator('#studentName').fill('Học sinh kiểm thử')
     exercise.locator('#submitBtn').click(); exercise.locator('#confirmSubmit').click()
@@ -461,7 +466,7 @@ with sync_playwright() as p:
     expect(exercise.locator('#submitBtn')).to_be_disabled()
     audio=exercise.request.get(BASE+'grade-7/De_thi_GHK_1/1_THCS_Truc_Thai/Task%201.mp3')
     assert audio.status==200 and len(audio.body())>1000
-    count+=1; print('PASS anonymous direct exercise, scoring submission and audio request',flush=True)
+    count+=1; print('PASS anonymous worksheet gate, active teacher direct access, scoring submission and audio request',flush=True)
     # Emulate a production catalog that adopted previous releases, then deleted
     # the old game and hid the exam. Stage only the new release, never resurrect.
     upgrade_context,upgrade=new_page();login(upgrade,'admin@example.test',path='admin.html')

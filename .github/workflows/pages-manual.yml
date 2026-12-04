@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
-      - run: npm run build && npm run check:catalog && npm run test:prepare
+      - run: npm run build && npm run check:catalog && node tools/install-student-gates.mjs --check && npm run test:prepare
       - run: python3 -m pip install playwright==1.58.0
       - run: python3 -m playwright install --with-deps chromium
       - run: npm run test:emulators
