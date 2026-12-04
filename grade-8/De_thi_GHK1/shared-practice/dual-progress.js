@@ -26,6 +26,11 @@
     const correct=HTPracticeModel.evaluate(q,value(q,draft),draft.fields);
     return correct===null?'pending':correct?'correct':'wrong';
   }
+  function matchesSavedResult(q,draft,savedResult) {
+    if(savedResult===result(q,draft))return true;
+    // Reopen saves created before an evidence-backed correction without rewriting their XP.
+    return !!q.previousGrade && savedResult===result({...q,...q.previousGrade},draft);
+  }
   function lock(first) {
     Object.freeze(first.draft.fields);Object.freeze(first.draft.tokens);Object.freeze(first.draft);return Object.freeze(first);
   }
@@ -89,11 +94,11 @@
       state.answers[q.id].draft=validDraft(q,a.draft);
       if(a.first!==null){
         const given=validDraft(q,a.first?.draft);
-        if(!complete(q,given)||a.first.result!==result(q,given))throw Error('Kết quả lần đầu không khớp đáp án đã lưu.');
+        if(!complete(q,given)||!matchesSavedResult(q,given,a.first.result))throw Error('Kết quả lần đầu không khớp đáp án đã lưu.');
         state.answers[q.id].first=lock({draft:given,result:a.first.result});
       }
       const review={draft:validDraft(q,a.review.draft),checked:a.review.checked,result:a.review.result};
-      if(review.checked && (!state.answers[q.id].first||state.answers[q.id].first.result==='correct'||!complete(q,review.draft)||review.result!==result(q,review.draft)))throw Error('Kết quả ôn lại không hợp lệ.');
+      if(review.checked && (!state.answers[q.id].first||state.answers[q.id].first.result==='correct'||!complete(q,review.draft)||!matchesSavedResult(q,review.draft,review.result)))throw Error('Kết quả ôn lại không hợp lệ.');
       if(!review.checked&&review.result!==null)throw Error('Trạng thái ôn lại không hợp lệ.');
       state.answers[q.id].review=review;
     }
@@ -105,5 +110,5 @@
     // Accept legacy challenge records without changing answers, review drafts or cursor.
     return {...state,mode:'ordered',section:question(data,raw.cursorId).section,cursorId:raw.cursorId,view:raw.view==='challenges'?'play':raw.view,review:raw.review,reviewIds:[...raw.reviewIds]};
   }
-  globalThis.HTDualProgress={identity,blank,create,draft,locked,update,check,summary,list,go,setMode,beginReview,restore,value};
+  globalThis.HTDualProgress={identity,blank,complete,create,draft,locked,update,check,summary,list,go,setMode,beginReview,restore,result,value};
 })();

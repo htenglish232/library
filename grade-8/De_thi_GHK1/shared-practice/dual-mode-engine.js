@@ -45,12 +45,15 @@
   }
   loadSound();
   const source = window.HT_PRACTICE_DATA;
+  if(source)window.HTHkiLearning?.prepare(source);
   try {HTPracticeModel.validate(source);} catch(error) {
     $('name-error').textContent='Dữ liệu đề chưa thể mở. Hãy báo giáo viên: '+error.message;
     $('start-form').querySelector('button').disabled=true;
     return;
   }
   const support = window.HT_PRACTICE_SUPPORT || {items:{}};
+  const learning = window.HTHkiLearning?.mount(source);
+  const nextQuestion = $('next-question');
   const questions = source.questions;
   const sections = source.sections.map((s,i)=>({...s,short:s.title,color:['#e5f3fc','#e8f5ee','#f1edfb','#fff4d9'][i%4]}));
   const P=HTDualProgress;
@@ -88,8 +91,28 @@
     window.scrollTo({top:0,behavior:'instant'});
   }
   function showExam() {showPage('play');renderQuestion();}
-  function move(index){const q=activeQuestions()[index];if(q){P.go(source,state,q.id);renderQuestion();$('question-title').focus({preventScroll:true});}}
-  function writeDraft(q,next){if(conflict)return;if(P.update(source,state,q.id,next))persist();}
+  function jump(id) {
+    P.go(source,state,id);
+    renderQuestion();
+    $('question-title').focus({preventScroll:true});
+    if(learning) $('question-card').scrollIntoView({block:'start'});
+  }
+  function move(index){const q=activeQuestions()[index];if(q)jump(q.id);}
+  function updatePrimary(q,a) {
+    if(!learning)return;
+    const locked=isLocked(a);
+    learning.updateNavigation({
+      locked, final: currentIndex()===activeQuestions().length-1,
+      disabled: conflict || (!locked && !P.complete(q,P.draft(source,state,q.id)))
+    });
+  }
+  function writeDraft(q,next){
+    if(conflict)return;
+    if(P.update(source,state,q.id,next)){
+      persist();
+      updatePrimary(q,state.answers[q.id]);
+    }
+  }
   function renderQuestion() {
     const list=activeQuestions(),q=currentQuestion();
     if(!q) {showResults();return;}
@@ -131,10 +154,11 @@
     $('passage-content').hidden=false;
     $('audio-panel').hidden=!q.track;
     if(q.track)loadTrack(q.track);else pauseAudio();
-    $('previous-question').disabled=conflict||currentIndex()===0;$('next-question').disabled=conflict;$('jump-question').disabled=conflict;
-    $('next-question').textContent=currentIndex()===list.length-1?'Xem tổng kết →':'Câu tiếp →';
+    $('previous-question').disabled=conflict||currentIndex()===0;nextQuestion.disabled=conflict;$('jump-question').disabled=conflict;
+    nextQuestion.textContent=currentIndex()===list.length-1?'Xem tổng kết →':'Câu tiếp →';
     $('review-label').textContent=state.review?'Lượt ôn · Không cộng XP':'';
     renderFeedback(q,a);
+    updatePrimary(q,a);
   }
   function renderAnswer(q,a) {
     const area=$('answer-area');area.replaceChildren();
@@ -191,14 +215,19 @@
     $('feedback').hidden=!isLocked(a);
     $('explanation-content').replaceChildren();$('transcript-panel').hidden=true;$('transcript-content').replaceChildren();
     if(!isLocked(a))return;
-    const correct=correctNow(a),pending=(state.review?a.review.result:a.first?.result)==='pending',draft=P.draft(source,state,q.id);
+    const savedOutcome=state.review?a.review.result:a.first?.result;
+    const correct=correctNow(a),pending=savedOutcome==='pending',draft=P.draft(source,state,q.id);
+    const historic=!!(learning && q.previousGrade && savedOutcome!==P.result(q,draft));
     $('feedback').classList.toggle('is-wrong',!correct&&!pending);$('feedback').classList.toggle('pending-feedback',!!pending);
-    $('feedback-title').textContent=pending?'Chờ giáo viên đối chiếu':correct?(state.review?'✓ Chính xác! Không cộng thêm XP.':'✓ Khớp đáp án nguồn! +10 XP'):'↻ Chưa khớp đáp án nguồn';
+    $('feedback-title').textContent=historic?'Kết quả đã lưu trước khi cập nhật đáp án':pending?'Chờ giáo viên đối chiếu':correct?(state.review?'✓ Chính xác! Không cộng thêm XP.':'✓ Khớp đáp án nguồn! +10 XP'):'↻ Chưa khớp đáp án nguồn';
     const userAnswer=q.kind==='rearrange'?draft.tokens.map(i=>q.tokens[i]).join(' '):q.kind==='multi-text'?draft.fields.join(' / '):draft.value;
-    $('your-answer').textContent=`Em đã trả lời: ${userAnswer}`;
-    addExplanation('Đáp án / câu mẫu · nguyên văn nguồn',q.answerLabel,true);
-    addExplanation('Giải thích & kiến thức · nguyên văn nguồn',q.explainHtml || 'Nguồn chưa cung cấp lời giải riêng cho câu này.',true);
-    if(q.knowledge)addExplanation('Ghi chú nguồn',q.knowledge,true);
+    const choice=learning && q.kind==='choice' && q.options.find(option=>option.value===draft.value);
+    $('your-answer').textContent=`Em đã trả lời: ${choice ? learning.plain(choice.html) : userAnswer}`;
+    if(!learning){
+      addExplanation('Đáp án / câu mẫu · nguyên văn nguồn',q.answerLabel,true);
+      addExplanation('Giải thích & kiến thức · nguyên văn nguồn',q.explainHtml || 'Nguồn chưa cung cấp lời giải riêng cho câu này.',true);
+      if(q.knowledge)addExplanation('Ghi chú nguồn',q.knowledge,true);
+    }
     if(['text','multi-text'].includes(q.kind))$('explanation-content').append(text('p','Chấm máy chỉ nhận câu mẫu/biến thể được nêu rõ trong nguồn. Cách diễn đạt khác không đồng nghĩa với sai; hãy nhờ giáo viên đối chiếu. Không dùng từ khóa đơn lẻ để kết luận đúng.','teacher-note'));
     for(const flag of q.teacherFlags)$('explanation-content').append(text('p',`Giáo viên cần duyệt: ${flag}`,'teacher-note'));
     const added=support.items?.[q.id];
@@ -210,6 +239,7 @@
     }
     const transcript=q.transcriptHtml || (q.track && source.tracks.find(t=>t.id===q.track)?.transcriptHtml);
     if(transcript){$('transcript-panel').hidden=false;$('transcript-content').innerHTML=transcript;}
+    learning?.render(q,pending,historic);
   }
   function checkAnswer(event) {
     if(conflict)return;const q=currentQuestion(),checkedBefore=totalChecked();
@@ -221,7 +251,9 @@
       listeningActive:!audio.paused
     });
     if(correctNow(a)){void $('feedback').offsetWidth;$('feedback').classList.add('celebrate');}
-    $('feedback-title').focus({preventScroll:true});$('feedback').scrollIntoView({block:'nearest',behavior:'instant'});
+    $('feedback-title').focus({preventScroll:true});
+    if(learning) $('feedback-title').scrollIntoView({block:'start'});
+    else $('feedback').scrollIntoView({block:'nearest',behavior:'instant'});
   }
   function showResults() {
     showPage('results');
@@ -280,12 +312,21 @@
   $('cancel-restart').onclick=()=>$('restart-dialog').close();
   $('change-student').onclick=$('resume-other-student').onclick=welcome;
   $('reload-progress').onclick=()=>location.reload();
-  $('jump-question').onchange=()=>{P.go(source,state,$('jump-question').value);renderQuestion();};
+  $('jump-question').onchange=()=>{
+    const id=$('jump-question').value;
+    if(learning)jump(id);
+    else {P.go(source,state,id);renderQuestion();}
+  };
   $('home-button').onclick=()=>{if(!state)return;leaveReview();showExam();};
   $('results-button').onclick=showResults;
   $('continue-playing').onclick=()=>{leaveReview();showExam();};
-  $('review-wrong').onclick=beginReview;$('check-answer').onclick=checkAnswer;
-  $('previous-question').onclick=()=>move(currentIndex()-1);$('next-question').onclick=()=>{if(currentIndex()<activeQuestions().length-1)move(currentIndex()+1);else showResults();};
+  function advance(){if(currentIndex()<activeQuestions().length-1)move(currentIndex()+1);else showResults();}
+  $('review-wrong').onclick=beginReview;
+  $('check-answer').onclick=event=>{
+    if(learning && !conflict && isLocked(state.answers[currentQuestion().id]))advance();
+    else checkAnswer(event);
+  };
+  $('previous-question').onclick=()=>move(currentIndex()-1);nextQuestion.onclick=advance;
   window.addEventListener('storage',event=>{if(state&&store&&event.key===store.key&&event.newValue!==store.lastRaw){$('save-message').textContent='Tiến độ đã thay đổi ở tab khác. Tải lại trang để dùng bản mới nhất.';freezeSession();}});
   window.addEventListener('pagehide',()=>{sound?.stop();persist();});
 
@@ -318,11 +359,11 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden){sound?.stop();pauseAudio();persist();}});
   // Presentation only; existing answer/progress/audio handlers remain owners.
   let presentationURL=null;
-  try{if(engineScriptURL)presentationURL=new URL('./minimal-ui.js?v=20261202-grade6-hki',engineScriptURL);}catch{ /* Preserve the core UI when no asset base can resolve. */ }
+  try{if(engineScriptURL)presentationURL=new URL('./minimal-ui.js?v=20261202-grade6-hki'+(learning?'&hki=1':''),engineScriptURL);}catch{ /* Preserve the core UI when no asset base can resolve. */ }
   if(presentationURL){
   document.documentElement.dataset.minimalUi='all-grades';
   import(presentationURL.href)
-    .then(({setupMinimalUI})=>setupMinimalUI({data:source}))
+    .then(({setupMinimalUI})=>setupMinimalUI({data:source,learning}))
     .catch(()=>{
       delete document.documentElement.dataset.minimalUi;
       const message=$('save-message')||$('name-error');

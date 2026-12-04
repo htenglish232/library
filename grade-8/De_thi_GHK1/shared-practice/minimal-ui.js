@@ -1,6 +1,6 @@
 /* Shared presentation layer. Existing engines retain grading, storage and audio ownership. */
 import {minimalContexts} from './minimal-contexts.js';
-export function setupMinimalUI({data=window.HT_PRACTICE_DATA||window.HT_GAME_SOURCE,exam=data.exam}={}) {
+export function setupMinimalUI({data=window.HT_PRACTICE_DATA||window.HT_GAME_SOURCE,exam=data.exam,learning}={}) {
   if(document.documentElement.dataset.minimalReady==='true')return;
   const viewportMeta=document.querySelector('meta[name=viewport]');
   for(const option of ['viewport-fit=cover','interactive-widget=resizes-content'])if(!viewportMeta.content.includes(option))viewportMeta.content+=','+option;
@@ -65,6 +65,7 @@ export function setupMinimalUI({data=window.HT_PRACTICE_DATA||window.HT_GAME_SOU
     if(html){
       if(passage.innerHTML!==html)passage.innerHTML=html;
       highlightBlank(metadata?.clozeMarkers?.[q.id]);
+      if(learning&&!feedback.hidden)learning.markPassage(q,passage);
       if(readingKey===html)passage.scrollTop=savedReadingScroll;
       else passage.scrollTop=0;
     }
@@ -77,8 +78,8 @@ export function setupMinimalUI({data=window.HT_PRACTICE_DATA||window.HT_GAME_SOU
       jump.disabled=$('next-question').disabled;
     }
     const explanations=$('explanation-content').querySelectorAll('.explanation-item');
-    if(explanations[0])explanations[0].querySelector('h3').textContent=q.autoGrade===false?'Đáp án tham khảo · cần giáo viên duyệt':'Đáp án';
-    if(explanations[1]){
+    if(!learning&&explanations[0])explanations[0].querySelector('h3').textContent=q.autoGrade===false?'Đáp án tham khảo · cần giáo viên duyệt':'Đáp án';
+    if(!learning&&explanations[1]){
       explanations[1].querySelector('h3').textContent='Giải thích';
       if(!(q.explainHtml??q.source?.explain))explanations[1].lastElementChild.textContent='Chưa có lời giải chi tiết.';
     }
@@ -89,11 +90,11 @@ export function setupMinimalUI({data=window.HT_PRACTICE_DATA||window.HT_GAME_SOU
   passage.addEventListener('scroll',()=>{savedReadingScroll=passage.scrollTop;},{passive:true});
   function navigate(event){
     const check=event.target.closest('#check-answer');
-    if(check && !check.disabled){
+    if(check && !check.disabled && check.dataset.hkiAdvance!=='true'){
       requestAnimationFrame(()=>{sync();if(!feedback.hidden)feedback.scrollIntoView({block:'start',behavior:'instant'});});
       return;
     }
-    const control=event.target.closest('#previous-question,#next-question,#question-dots button,#jump-question');
+    const control=event.target.closest('#previous-question,#next-question,#question-dots button,#jump-question,[data-hki-advance="true"]');
     if(!control || control.disabled || event.type==='click'&&control.id==='jump-question')return;
     savedReadingScroll=passage.scrollTop;
     if(document.activeElement?.matches('textarea,input'))document.activeElement.blur();
