@@ -12,12 +12,12 @@ export function normalizeStudentId(value) {
   return /^HT-\d{6}$/.test(id) ? id : '';
 }
 
-async function readValues(sheetId, ranges) {
+async function readValues(sheetId, ranges, valueRenderOption = 'FORMATTED_VALUE') {
   sheetsClient ??= new Impersonated({ sourceClient: await google.getClient(), targetPrincipal: sheetsAccount,
     targetScopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'], lifetime: 900 });
   const url = new URL(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}/values:batchGet`);
   for (const address of ranges) url.searchParams.append('ranges', `${tab}!${address}`);
-  url.searchParams.set('valueRenderOption', 'FORMATTED_VALUE');
+  url.searchParams.set('valueRenderOption', valueRenderOption);
   const { data } = await sheetsClient.request({ url: url.href, timeout: 8000, retry: false });
   if (data.valueRanges?.length !== ranges.length) throw new Error('Incomplete Sheets response');
   return data.valueRanges.map(entry => entry.values ?? []);
@@ -65,20 +65,34 @@ export function planEnrollment(rows, afterRow, batchSize = 20) {
     nextRow: active.length > batch.length ? batch.at(-1).row : null };
 }
 
-export function initialPassword(value) {
-  const password = cell(value).replace(/[\s.()-]/g, '');
-  return /^\+?\d{8,15}$/.test(password) ? password : '';
+export function normalizeParentPhone(value) {
+  if (typeof value !== 'string' && !Number.isSafeInteger(value)) return '';
+  const cleaned = cell(value).replace(/[\s.()\u2010-\u2015-]/g, '');
+  const nationalNumber = /^(?:[35789]\d{8}|2\d{9})$/;
+  if (cleaned.startsWith('0') && nationalNumber.test(cleaned.slice(1))) return cleaned;
+  if (nationalNumber.test(cleaned)) return `0${cleaned}`;
+  const international = /^(?:\+84|0084|84)(\d+)$/.exec(cleaned);
+  return international && nationalNumber.test(international[1]) ? `0${international[1]}` : '';
 }
 
-export async function readEnrollment(sheetId, afterRow) {
-  const { candidates, skippedRows, nextRow } = planEnrollment(await readRoster(sheetId), afterRow);
+export function planSingleEnrollment(rows, studentId) {
+  const matches = rows.filter(row => normalizeStudentId(row.id) === studentId);
+  if (matches.length === 1 && selectProfile(matches[0]).status === 'active') {
+    return { candidates: matches, skippedRows: [], nextRow: null };
+  }
+  return { candidates: [], skippedRows: matches.map(row => row.row), nextRow: null };
+}
+
+export async function readEnrollment(sheetId, afterRow, studentId) {
+  const roster = await readRoster(sheetId);
+  const { candidates, skippedRows, nextRow } = studentId ? planSingleEnrollment(roster, studentId) : planEnrollment(roster, afterRow);
   if (!candidates.length) return { students: [], skippedRows, nextRow };
-  const values = await readValues(sheetId, candidates.flatMap(({ row }) => [`C${row}:D${row}`, `I${row}`]));
+  const values = await readValues(sheetId, candidates.flatMap(({ row }) => [`C${row}:D${row}`, `I${row}`]), 'UNFORMATTED_VALUE');
   const students = candidates.flatMap(({ row, id }, index) => {
     const [phone, verifiedId] = values[index * 2][0] ?? [];
     const verifiedStatus = values[index * 2 + 1][0]?.[0];
     const studentId = normalizeStudentId(id);
-    const password = initialPassword(phone);
+    const password = normalizeParentPhone(phone);
     if (normalizeStudentId(verifiedId) !== studentId || cell(verifiedStatus) !== 'Đang học' || !password) {
       skippedRows.push(row);
       return [];

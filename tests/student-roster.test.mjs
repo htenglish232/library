@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findStudent, initialPassword, normalizeStudentId, planEnrollment, selectProfile } from '../functions/roster.js';
+import { findStudent, normalizeParentPhone, normalizeStudentId, planEnrollment, planSingleEnrollment, selectProfile } from '../functions/roster.js';
 
 const studentId = 'HT-999999';
 const mainClass = 'NC_Grade 5 Example';
@@ -33,9 +33,24 @@ test('paginates only active rows and rejects duplicates even if the duplicate is
   assert.deepEqual(planEnrollment(rows, first.nextRow, 2), { candidates: [unique], skippedRows: [], nextRow: null });
 });
 
-test('normalizes the same formatted phone for enrollment and sign-in without guessing missing digits', () => {
-  assert.equal(initialPassword('(+84) 123-456-789'), '+84123456789');
-  assert.equal(initialPassword('0123.456.789'), '0123456789');
-  assert.equal(initialPassword(''), '');
-  assert.equal(initialPassword('0123 or 4567'), '');
+test('targets only the requested active student during a single-account trial', () => {
+  const another = { ...entry, row: 9, id: 'HT-888888' };
+  assert.deepEqual(planSingleEnrollment([entry, another], studentId), { candidates: [entry], skippedRows: [], nextRow: null });
+  assert.deepEqual(planSingleEnrollment([{ ...entry, status: 'Đã nghỉ' }, another], studentId).candidates, []);
+  assert.deepEqual(planSingleEnrollment([entry, { ...entry, row: 10 }], studentId).skippedRows, [4, 10]);
+});
+
+test('normalizes domestic, truncated Sheets numbers and +84 forms to the same password', () => {
+  for (const value of ['0912.345.678', 912345678, '912 345 678', '(+84) 912-345-678', '84912345678', '0084912345678']) {
+    assert.equal(normalizeParentPhone(value), '0912345678');
+  }
+  assert.equal(normalizeParentPhone(841234567), '0841234567'); // 84 can also be the start of a national number.
+  assert.equal(normalizeParentPhone('+84 24 1234 5678'), '02412345678');
+  assert.equal(normalizeParentPhone(2412345678), '02412345678');
+});
+
+test('rejects unreadable, ambiguous and non-Vietnamese phone values', () => {
+  for (const value of ['', null, '0912345678 / 0812345678', '91234567', '+66 912-345-678', '9.12345E+08', 912345678.5]) {
+    assert.equal(normalizeParentPhone(value), '');
+  }
 });

@@ -2,12 +2,13 @@ import { randomUUID } from 'node:crypto';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
-import { defineSecret, defineString } from 'firebase-functions/params';
+import { defineBoolean, defineSecret, defineString } from 'firebase-functions/params';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
-import { initialPassword, normalizeStudentId, readEnrollment, readStudent, serviceAccount } from './roster.js';
+import { normalizeParentPhone, normalizeStudentId, readEnrollment, readStudent, serviceAccount } from './roster.js';
 
 const adminUid = '4Y82k6RBaRUPflZriPsUvQv1qKj2';
 const sheetId = defineString('STUDENT_SHEET_ID');
+const enableBulkEnrollment = defineBoolean('STUDENT_BULK_ENROLLMENT_ENABLED', { default: false });
 const authApiKey = defineSecret('STUDENT_AUTH_API_KEY');
 const sessionPrefix = 'library-student-session-';
 const credentialUid = studentId => `library-student-${studentId.toLowerCase()}`;
@@ -44,7 +45,7 @@ async function limitAttempts(uid) {
 
 async function checkPassword(uid, password) {
   if (typeof password !== 'string' || !password || password.length > 128) throw invalidCredentials();
-  const formattedPassword = initialPassword(password);
+  const formattedPassword = normalizeParentPhone(password);
   if (!formattedPassword) throw invalidCredentials();
   const auth = getAuth();
   let user;
@@ -107,9 +108,14 @@ async function createCredential(studentId, password) {
   return 'created';
 }
 
-async function provision(afterRow) {
+async function provision(afterRow, submittedId) {
+  const studentId = normalizeStudentId(submittedId);
+  if (submittedId !== undefined && !studentId) throw new HttpsError('invalid-argument', 'Student ID không hợp lệ.');
+  if (!studentId && !enableBulkEnrollment.value()) {
+    throw new HttpsError('failed-precondition', 'Đang thử nghiệm từng tài khoản. Cần chỉ định Student ID.');
+  }
   if (!Number.isSafeInteger(afterRow) || afterRow < 2) throw new HttpsError('invalid-argument', 'Vị trí tiếp tục không hợp lệ.');
-  const { students, skippedRows, nextRow } = await readEnrollment(sheetId.value(), afterRow);
+  const { students, skippedRows, nextRow } = await readEnrollment(sheetId.value(), afterRow, studentId);
   const results = await Promise.allSettled(students.map(({ studentId, password }) => createCredential(studentId, password)));
   const report = { created: 0, existing: 0, skippedRows, failedRows: [], nextRow };
   results.forEach((result, index) => {
@@ -127,7 +133,7 @@ export const studentAccess = onCall({
   try {
     if (action === 'provision') {
       await requireSession(request, adminUid);
-      return await provision(afterRow);
+      return await provision(afterRow, submittedId);
     }
     if (action === 'login') {
       const studentId = normalizeStudentId(submittedId);
