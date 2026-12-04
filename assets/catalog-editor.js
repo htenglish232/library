@@ -1,4 +1,4 @@
-import { addReleaseLessons, RELEASE_IDS } from './catalog-release.js?v=20261202-grade7-games';
+import { addReleaseLessons, RELEASE_IDS } from './catalog-release.js?v=grade8-hki';
 import { db, auth } from './firebase-client.js';
 import { ADMIN_UID, firebaseConfig, useEmulators } from './firebase-config.js';
 import { collection, doc, getDocsFromServer, getDocFromServer } from './firebase-sdk.js';
