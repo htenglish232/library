@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { findStudent } from '../../functions/roster-policy.js';
+import { normalizeStudentId, selectProfile } from '../../functions/roster-policy.js';
 import { readRoster } from './google.js';
 
 export class StudentAccessState extends DurableObject {
@@ -10,6 +10,7 @@ export class StudentAccessState extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS attempts (key TEXT PRIMARY KEY, hits INTEGER, reset INTEGER)');
+    ctx.storage.sql.exec('CREATE INDEX IF NOT EXISTS attempts_reset ON attempts(reset)');
   }
 
   async fetch(request) {
@@ -48,10 +49,16 @@ export class StudentAccessState extends DurableObject {
     const group = this.pending;
     this.pending = new Map();
     this.nextRead = Date.now() + 1150;
-    let roster;
-    try { roster = await readRoster(this.env); } catch { /* Keep this group fail-closed. */ }
+    const students = new Map();
+    try {
+      for (const entry of await readRoster(this.env)) {
+        const id = normalizeStudentId(entry.id);
+        if (id && group.has(id)) students.set(id, students.has(id) ? null : entry);
+      }
+    } catch { students.clear(); }
     for (const [id, listeners] of group) {
-      const result = roster ? findStudent(roster, id) : { status: 'unknown' };
+      const entry = students.get(id);
+      const result = entry ? selectProfile(entry) : { status: 'unknown' };
       for (const resolve of listeners) resolve(Response.json(result));
     }
     this.busy = false;
