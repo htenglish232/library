@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { validateCatalog, validateManagedCatalog } from '../assets/catalog-data.js';
 import { addReleaseLessons } from '../assets/catalog-release.js';
+import { hasStudentGate, stripStudentGate } from './install-student-gates.mjs';
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
 // Keep the original v1 hash: existing Firestore documents and Rules depend on it.
 const legacy = read('catalog/library-catalog.json');
@@ -24,8 +25,17 @@ const releasedGrading = '4fb0a8a311781530261366f2d67b8a37ddf4320b';
 const studentPilot = 'grade-5/Bo_Tro_Ngu_Phap/unit_01_articles.html';
 const grade8Pilot = 'grade-8/De_thi_HKK_1/HT_English_Grade8_HKI_De_01.html';
 const releasedGrade8 = 'b2a017fd4d253e436b495f1867ea9b2442e631af';
-const changedPaths = (commit, paths) => execFileSync('git',
-  ['diff', commit, '--name-only', '--diff-filter=DMRTUXB', '--', ...paths], { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+function changedPaths(commit, paths) {
+  const changed = execFileSync('git', ['diff', commit, '--name-only', '-z', '--diff-filter=DMRTUXB', '--', ...paths],
+    { encoding: 'utf8' }).split('\0').filter(Boolean);
+  return changed.filter(file => {
+    if (!/\.html$/i.test(file) || !existsSync(file)) return true;
+    const html = readFileSync(file, 'latin1');
+    if (!hasStudentGate(html)) return true;
+    const released = execFileSync('git', ['show', `${commit}:${file}`], { encoding: 'latin1', maxBuffer: 128 * 1024 * 1024 });
+    return stripStudentGate(html).replace(/\r\n/g, '\n') !== released.replace(/\r\n/g, '\n');
+  });
+}
 const protectedChanges = changedPaths(baseline.commit, [
   'grade-*', 'home-button.js', 'assets/submission-identity.js', 'assets/submission-identity.css',
   `:(exclude)${grade8Pilot}`,

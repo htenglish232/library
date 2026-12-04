@@ -1,9 +1,10 @@
 import { auth, db } from './firebase-client.js';
 import { ADMIN_UID, firebaseConfig, useEmulators } from './firebase-config.js';
+import { studentEndpoint } from './student-endpoint.js';
 import { browserLocalPersistence, browserSessionPersistence, doc, getDocFromServer,
   initializeApp, initializeAuth, setPersistence, signInWithCustomToken, signOut } from './firebase-sdk.js';
 
-const serviceUrl = `https://asia-southeast1-${firebaseConfig.projectId}.cloudfunctions.net/studentAccess`;
+const serviceUrl = studentEndpoint || `https://asia-southeast1-${firebaseConfig.projectId}.cloudfunctions.net/studentAccess`;
 const messages = {
   UNAUTHENTICATED: 'Student ID hoặc mật khẩu không đúng.',
   PERMISSION_DENIED: 'Tài khoản chưa được cấp quyền truy cập.',
@@ -40,7 +41,7 @@ async function staffMayContinue() {
   }
 }
 
-export async function mountStudentAccess(gate, worksheet, { nameInput, classInput, onOpen }) {
+export async function mountStudentAccess(gate, worksheet, { nameInput, classInput, onOpen, reveal }) {
   const byId = id => gate.querySelector(`#${id}`);
   const login = byId('student-login');
   const password = byId('student-password');
@@ -61,10 +62,13 @@ export async function mountStudentAccess(gate, worksheet, { nameInput, classInpu
       nameInput.readOnly = true;
       classInput.readOnly = true;
     }
-    worksheet.hidden = false;
-    worksheet.inert = false;
     gate.hidden = true;
-    worksheet.focus();
+    if (reveal) reveal();
+    else {
+      worksheet.hidden = false;
+      worksheet.inert = false;
+      worksheet.focus();
+    }
     onOpen?.(profile);
   }
 
@@ -90,7 +94,7 @@ export async function mountStudentAccess(gate, worksheet, { nameInput, classInpu
   }
 
   function showStudent(result, user) {
-    profile = { uid: user.uid, name: result.name, className: result.className };
+    profile = { uid: user.uid, studentId: result.studentId, name: result.name, className: result.className };
     byId('student-greeting').textContent = `Xin chào, ${profile.name}!`;
     byId('student-class-confirmation').textContent = profile.className;
     login.hidden = true;
