@@ -1,3 +1,4 @@
+import { GRADE8_HKI_RELEASE_ID, GRADE8_HKI_ADDITIONS, GRADE8_HKI_GAMES_RELEASE_ID, grade8HkiGameAdditions } from './grade8-hki-games.js';
 import {GRADE7_DUAL_ID,GRADE7_DUAL_LINKS} from './grade7-dual-links.js';
 import {GRADE6_DUAL_ID, GRADE6_DUAL_LINKS} from './grade6-dual-links.js';
 import {GRADE8_PILOT_DUAL_ID, GRADE8_PILOT_DUAL_LINKS, GRADE8_REMAINING_DUAL_ID, GRADE8_REMAINING_DUAL_LINKS} from './grade8-dual-links.js';
@@ -92,25 +93,6 @@ const GRADE6_HKI_ADDITIONS = ['01', '02', '03', '04', '05', '06', '07', '09', '1
   grade: 'Grade 6', unit: 'Đề thi cuối học kỳ 1',
   lesson: {title: `Đề ${number}`, href: `grade-6/De_thi_cuoi_HK_1/HT_English_Grade6_HKI_De_${number}.html`}
 }));
-const GRADE8_HKI_RELEASE_ID = '817923b4d7a4c656d2fde5f5cda78898e4fc95f1';
-const GRADE8_HKI_ADDITIONS = [
-  ['01', 'THCS Trực Thanh'],
-  ['02', 'THCS Trực Nội'],
-  ['03', 'THCS Trực Hưng'],
-  ['04', 'THCS Trực Khang'],
-  ['05', 'THCS Trực Mỹ'],
-  ['06', 'THCS Trực Thuận'],
-  ['09', 'THCS Trực Thái'],
-  ['10', 'THCS Trực Cường'],
-  ['11', 'THCS Ninh Cường'],
-  ['12', 'THCS Trực Hùng']
-].map(([number, school]) => ({
-  grade: 'Grade 8', unit: 'Đề thi cuối học kỳ 1', unitType: 'exam-folder',
-  lesson: {
-    title: `Đề số ${Number(number)} – ${school}`,
-    href: `grade-8/De_thi_HKK_1/HT_English_Grade8_HKI_De_${number}.html`
-  }
-}));
 const GRADE3_EXAM_RELEASE_ID = LEGACY_RELEASE_IDS.grade3Exam;
 const GRADE3_EXAM_ADDITIONS = [{
   grade: 'Grade 3', unit: 'ĐỀ THI GHK 1',
@@ -195,7 +177,8 @@ const RELEASE_BATCHES = [
   {id: GRADE7_DUAL_ID, additions: GRADE7_DUAL_LINKS},
   {id: GRADE7_HKI_RELEASE_ID, additions: grade7HkiExamAdditions},
   {id: GRADE7_HKI_GAMES_RELEASE_ID, additions: grade7HkiGameAdditions},
-  {id: GRADE8_HKI_RELEASE_ID, additions: GRADE8_HKI_ADDITIONS}
+  {id: GRADE8_HKI_RELEASE_ID, additions: GRADE8_HKI_ADDITIONS},
+  {id: GRADE8_HKI_GAMES_RELEASE_ID, additions: grade8HkiGameAdditions}
 ];
 export const RELEASE_IDS = RELEASE_BATCHES.map(batch => batch.id);
 export const RELEASE_ADDITIONS = RELEASE_BATCHES.flatMap(batch => batch.additions);

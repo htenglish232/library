@@ -1,3 +1,4 @@
+import { grade8HkiExamPairs } from './grade8-hki-games.js';
 import { visibleCatalog } from './catalog-data.js';
 import { renderSchoolFolders, numberSchoolLessons } from './school-folders.js?v=grade6-hki-print';
 import { GRADE6_HKI_UNIT, grade6HkiExamPath, grade6HkiGamePath, grade6HkiNumber, grade6HkiSchools } from './grade6-hki-games.js';
@@ -174,7 +175,7 @@ export function setCatalog(data, schemaVersion = 1) {
     const grade67 = unit.lessons.some(l => /^grade-[67]\//u.test(l.href));
     const schools = numberSchoolLessons(unit.lessons, grade67 ? {
       schoolNames: verifiedSchoolNames, pairedExams: grade7HkiExamPairs, unclassified: true
-    } : {});
+    } : {pairedExams: grade8HkiExamPairs});
     for (const lesson of unit.lessons) numberedSchools.set(lesson.href, schools);
   }
   DATA = visibleCatalog(data);
