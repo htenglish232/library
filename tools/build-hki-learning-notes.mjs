@@ -177,7 +177,7 @@ function buildNotes(entry, index) {
   const quote=plain(q.quote);
   if(talkOrReading && quote && corpus.some(line=>evidenceKey(line).includes(evidenceKey(quote))) &&
     // Do not promote an excerpt that still contains the gap the student is filling.
-    !/_{2,}|…{2,}/u.test(quote)) {
+    !/_{2,}|…{2,}|\(\d+\)\s*[….]{3,}/u.test(quote)) {
     notes.evidence=quote;
     stats.evidence++;
     const translatedQuote=evidenceDirect||evidenceTranslations.get(evidenceKey(quote));
@@ -218,7 +218,7 @@ function linkLessonUi(entry) {
   const original=entry.html;
   const eol=original.includes('\r\n')?'\r\n':'\n';
   const css='  <link rel="stylesheet" href="'+assetRoot+'hki-learning.css?v=1">'+eol;
-  const scripts='  <script defer src="'+assetRoot+'hki-notes-'+entry.grade+'.js?v=1"></script>'+eol+
+  const scripts='  <script defer src="'+assetRoot+'hki-notes-'+entry.grade+'.js?v=2"></script>'+eol+
     '  <script defer src="'+assetRoot+'hki-learning.js?v=1"></script>'+eol;
   const next=original.replace(/^.*\/hki-learning\.css.*\r?\n/mu,'')
     .replace(/^.*\/hki-(?:notes-\d|learning)\.js.*\r?\n/gmu,'')
