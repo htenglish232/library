@@ -24,7 +24,7 @@ function gateMarkup(path) {
     '<!-- ht-student-gate:end -->';
 }
 
-function install(check) {
+function install(check, contentFixtures) {
   const counts = { protected: 0, added: 0, excluded: [] };
   for (const path of allHtml()) {
     const url = new URL(path.split('/').map(encodeURIComponent).join('/'), import.meta.url.replace(/tools\/[^/]+$/, ''));
@@ -34,7 +34,11 @@ function install(check) {
       continue;
     }
     counts.protected++;
-    if (hasStudentGate(source) || source.includes('data-student-worksheet')) continue;
+    if (hasStudentGate(source)) {
+      if (contentFixtures) writeFileSync(url, stripStudentGate(source), 'latin1');
+      continue;
+    }
+    if (source.includes('data-student-worksheet')) continue;
     if (check) throw new Error(`Student gate missing on ${path}`);
     const anchor = /<head\b[^>]*>/i.exec(source) ?? /<html\b[^>]*>/i.exec(source);
     if (!anchor) throw new Error(`No HTML boundary found in ${path}`);
@@ -47,4 +51,8 @@ function install(check) {
   console.log(JSON.stringify(counts));
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) install(process.argv.includes('--check'));
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const contentFixtures = process.argv.includes('--content-fixtures');
+  if (contentFixtures && process.env.GITHUB_ACTIONS !== 'true') throw new Error('Content fixtures belong in the isolated CI checkout.');
+  install(process.argv.includes('--check') || contentFixtures, contentFixtures);
+}
