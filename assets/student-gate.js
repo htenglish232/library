@@ -1,3 +1,5 @@
+import { staffLoginUrl } from './staff-return.js';
+
 export function renderStudentGate(gate) {
   gate.innerHTML = `
     <div class="student-brand"><span class="student-logo" aria-hidden="true">HT</span> HT English</div>
@@ -27,7 +29,7 @@ export function renderStudentGate(gate) {
         <button id="student-switch" type="button">Đổi tài khoản</button>
         <button id="student-retry" type="button" hidden>Kiểm tra lại</button>
     </div>
-    <footer><a id="student-staff-link" href="../../index.html">Đăng nhập giáo viên / admin</a></footer>
+    <footer><a id="student-staff-link">Đăng nhập Giáo viên / Admin</a></footer>
   `;
-  gate.querySelector('#student-staff-link').href = new URL('../index.html', import.meta.url);
+  gate.querySelector('#student-staff-link').href = staffLoginUrl();
 }

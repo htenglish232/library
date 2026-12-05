@@ -1,10 +1,12 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { cell, normalizeParentPhone, normalizeStudentId, planEnrollment, planSingleEnrollment } from '../../functions/roster-policy.js';
+import { cell, normalizeParentPhone, normalizeStudentId, planSingleEnrollment } from '../../functions/roster-policy.js';
 import { customToken, googleJson, googleToken, readRoster, readValues } from './google.js';
+import { authUrl, createEnrollmentBatch, credentialUid } from './enrollment.js';
+import { enrollmentCron, enrollmentRequest } from './enrollment-state.js';
 export { StudentAccessState } from './state.js';
+export { EnrollmentState } from './enrollment-state.js';
 
 const googleKeys = createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'));
-const credentialUid = id => `library-student-${id.toLowerCase()}`;
 const sessionPrefix = 'library-student-session-';
 const sessionUid = id => `${sessionPrefix}${id.toLowerCase()}`;
 const origins = new Set(['https://htenglish232.github.io', 'http://127.0.0.1:8766']);
@@ -21,7 +23,6 @@ const invalid = () => new RequestError(400, 'INVALID_ARGUMENT');
 const coordinator = (env, path, payload) => env.STUDENTS.getByName('library').fetch(`https://coordinator.internal/${path}`,
   { method: 'POST', body: JSON.stringify(payload) }).then(response => response.json());
 const bearer = request => /^Bearer (\S+)$/.exec(request.headers.get('Authorization') ?? '')?.[1];
-const authUrl = env => `https://identitytoolkit.googleapis.com/v1/projects/${env.PROJECT_ID}/accounts`;
 
 async function parseBody(request) {
   if (Number(request.headers.get('Content-Length')) > 4096 || !request.body) throw invalid();
@@ -105,39 +106,35 @@ async function verifyOperator(request, env) {
 async function enroll(request, env, data) {
   const token = await verifyOperator(request, env);
   const id = normalizeStudentId(data.studentId);
-  const after = data.afterRow ?? 2;
-  if ((data.studentId !== undefined && !id) || !Number.isSafeInteger(after) || after < 2) throw invalid();
+  if (!id) throw invalid();
   if (env.PILOT_STUDENT_ID && id !== env.PILOT_STUDENT_ID) throw denied();
-  if (!id && env.BULK_ENABLED !== 'true') throw denied();
   const rows = await readRoster(env);
-  const plan = id ? planSingleEnrollment(rows, id) : planEnrollment(rows, after, 8);
-  const report = { created: 0, existing: 0, skipped: plan.skippedRows.map(row => ({ row, reason: 'roster' })), failed: [], nextRow: plan.nextRow };
-  if (!plan.candidates.length) return report;
-  const values = await readValues(env, plan.candidates.flatMap(({ row }) => [`C${row}:D${row}`, `I${row}`]), 'UNFORMATTED_VALUE');
-  await Promise.all(plan.candidates.map(async ({ row, id: rawId }, index) => {
-    const studentId = normalizeStudentId(rawId);
-    const [phone, recheckedId] = values[index * 2][0] ?? [];
-    const status = values[index * 2 + 1][0]?.[0];
-    if (studentId !== normalizeStudentId(recheckedId) || cell(status) !== 'Đang học') {
-      report.skipped.push({ row, studentId, reason: 'roster' });
-      return;
-    }
-    const password = normalizeParentPhone(phone);
-    if (!password) { report.skipped.push({ row, studentId, reason: 'phone' }); return; }
-    const uid = credentialUid(studentId);
-    try {
-      if (await lookup(env, uid, token)) { report.existing++; return; }
-      const { data, ok } = await googleJson(authUrl(env), { token, body: {
-        localId: uid, email: `${crypto.randomUUID()}@student.ht-english-library.invalid`, password } });
-      if (ok && data.localId === uid) report.created++;
-      else if (['DUPLICATE_LOCAL_ID', 'UID_ALREADY_EXISTS'].includes(data.error?.message) && await lookup(env, uid, token)) report.existing++;
-      else report.failed.push({ row, studentId, reason: 'firebase' });
-    } catch { report.failed.push({ row, studentId, reason: 'firebase' }); }
-  }));
-  return report;
+  const plan = planSingleEnrollment(rows, id);
+  const report = { created: 0, existing: 0, skipped: plan.skippedRows.map(row => ({ row, reason: 'roster' })), failed: [] };
+  const candidate = plan.candidates[0];
+  if (!candidate) return report;
+  const { row } = candidate;
+  const [credentials, statuses] = await readValues(env, [`C${row}:D${row}`, `I${row}`], 'UNFORMATTED_VALUE');
+  const [phone, recheckedId] = credentials[0] ?? [];
+  if (id !== normalizeStudentId(recheckedId) || cell(statuses[0]?.[0]) !== 'Đang học') {
+    report.skipped.push({ row, reason: 'roster' });
+    return report;
+  }
+  const password = normalizeParentPhone(phone);
+  if (!password) { report.skipped.push({ row, reason: 'phone' }); return report; }
+  const enrolled = await createEnrollmentBatch(env, token, [{ row, studentId: id, password }]);
+  return { ...report, ...enrolled };
 }
 
 export default {
+  async scheduled(controller, env) {
+    if (controller.cron !== enrollmentCron) return;
+    const response = await enrollmentRequest(env.ENROLLMENT_SYNC.getByName('coordinator'), 'run', { scheduledTime: controller.scheduledTime });
+    if (!response.ok) throw new Error('Daily enrollment coordinator unavailable');
+    const { status } = await response.json();
+    if (!['success', 'already-claimed'].includes(status)) throw new Error('Daily enrollment incomplete; see internal summary');
+  },
+
   async fetch(request, env) {
     const origin = request.headers.get('Origin');
     const path = new URL(request.url).pathname;

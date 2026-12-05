@@ -5,8 +5,18 @@
   "compatibility_date": "2026-12-04",
   "workers_dev": true,
   "preview_urls": false,
-  "observability": { "enabled": false },
-  "vars": { "PROJECT_ID": "ht-english-library", "BULK_ENABLED": "false" },
-  "durable_objects": { "bindings": [{ "name": "STUDENTS", "class_name": "StudentAccessState" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StudentAccessState"] }]
+  "observability": { "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } },
+  "vars": {
+    "PROJECT_ID": "ht-english-library",
+    "ENROLLMENT_SERVICE_ACCOUNT_EMAIL": "student-library-enrollment@ht-english-library.iam.gserviceaccount.com"
+  },
+  "triggers": { "crons": ["0 19 * * *"] },
+  "durable_objects": { "bindings": [
+    { "name": "STUDENTS", "class_name": "StudentAccessState" },
+    { "name": "ENROLLMENT_SYNC", "class_name": "EnrollmentState" }
+  ] },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["StudentAccessState"] },
+    { "tag": "v2", "new_sqlite_classes": ["EnrollmentState"] }
+  ]
 }
