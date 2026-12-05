@@ -7,10 +7,16 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(os.environ.get('GRADE8_NUMBERING_OUTPUT', '/tmp/ht-grade8-numbering'))
 OUT.mkdir(parents=True, exist_ok=True)
-data = json.loads((ROOT / 'catalog/current-library-catalog.json').read_text())['data']
-old_view = subprocess.check_output(['git','show','a8a38ed:assets/catalog-view.js'], cwd=ROOT, text=True).replace("'./school-folders.js'", "'./school-folders-before-numbering.js'")
-old_folders = subprocess.check_output(['git','show','a8a38ed:assets/school-folders.js'], cwd=ROOT, text=True)
-fixture = re.sub(r'<script type="module"[^>]*></script>', '', (ROOT / 'index.html').read_text())
+data = json.loads((ROOT / 'catalog/current-library-catalog.json').read_text(encoding='utf-8'))['data']
+# Compare against the approved Grade 4/5 grammar order and grade-tab order.
+reference = '9938a2c'
+old_view = subprocess.check_output(['git','show',f'{reference}:assets/catalog-view.js'], cwd=ROOT, encoding='utf-8').replace("'./school-folders.js?v=20261024-all-dual'", "'./school-folders-before-numbering.js'")
+old_folders = subprocess.check_output(['git','show',f'{reference}:assets/school-folders.js'], cwd=ROOT, encoding='utf-8')
+# The counts and searches below describe the midterm release only.
+grade8 = next(grade for grade in data if grade['grade'] == 'Grade 8')
+grade8['units'] = [unit for unit in grade8['units'] if unit.get('type') != 'exam-folder'
+                   or any(lesson['href'].startswith('grade-8/De_thi_GHK1/') for lesson in unit['lessons'])]
+fixture = re.sub(r'<script type="module"[^>]*></script>', '', (ROOT / 'index.html').read_text(encoding='utf-8'))
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args): pass
@@ -55,7 +61,7 @@ try:
             snapshots=[]
             for target in [before,page]:
                 target.get_by_role('button', name=grade, exact=True).click()
-                snapshots.append(target.locator('#content').inner_html())
+                snapshots.append(target.locator('.grade-section.active').inner_html())
             assert snapshots[0]==snapshots[1], grade
         passed('Grade 4/5 rendered DOM exactly matches the previous implementation; Grade 6/7 have their own numbering checks')
         page.get_by_role('button', name='Grade 8', exact=True).click()

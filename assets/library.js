@@ -4,7 +4,7 @@ import { setupLogin, observeAccess, showSession, explainAuthError } from './sess
 import { staffReturnUrl } from './staff-return.js';
 import { releaseCatalogView } from './catalog-release.js?v=grade8-hki-games';
 import { decodeCatalog } from './catalog-data.js?v=20261128-grade3-review';
-import { setCatalog, clearCatalog } from './catalog-view.js?v=grade8-hki-games';
+import { setCatalog, clearCatalog } from './catalog-view.js?v=grade6-midterm-search';
 
 setupLogin();
 const returnTo = staffReturnUrl(new URLSearchParams(location.search).get('returnTo'));
