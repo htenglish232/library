@@ -1,5 +1,7 @@
 name: Publish reviewed library to GitHub Pages (manual only)
 on:
+  pull_request:
+    paths: ['assets/**', 'grade-*/**', 'Apps for IELTS/**', 'tests/**', 'tools/**', '.github/workflows/pages-manual.yml']
   workflow_dispatch:
     inputs:
       confirmation:
@@ -13,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prepare:
-    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'DEPLOY HT ENGLISH LIBRARY'
+    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && inputs.confirmation == 'DEPLOY HT ENGLISH LIBRARY')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -37,9 +39,11 @@ jobs:
       - run: npm run test:emulators
       - run: node tools/prepare-site.mjs
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'workflow_dispatch'
         with:
           path: .site
   publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmation == 'DEPLOY HT ENGLISH LIBRARY'
     needs: prepare
     permissions:
       pages: write
