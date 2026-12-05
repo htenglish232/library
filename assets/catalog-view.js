@@ -48,16 +48,23 @@ export function render(q=''){
          }
          continue;
        }
-       const matched=group.units.map(u=>({u,lessons:u.lessons.filter(l=>!q || (g.grade+' '+group.name+' '+u.name+' '+l.title).toLowerCase().includes(q.toLowerCase()))})).filter(x=>x.lessons.length);
+       const matched = group.units.map(u => {
+         if (u.type === 'exam-folder') {
+           const examFolder = examSchoolFolder(g, u, q, group.name);
+           return {u, examFolder, count: examFolder?.querySelectorAll('a.lesson').length ?? 0};
+         }
+         const lessons = u.lessons.filter(l => !q || `${g.grade} ${group.name} ${u.name} ${l.title}`.toLowerCase().includes(q.toLowerCase()));
+         return {u, lessons, count: lessons.length};
+       }).filter(unit => unit.count);
        if(!matched.length) continue;
        found=true;
        const folder=document.createElement('div'); folder.className='folder'+(q?' open':'');
-       const count=matched.reduce((n,x)=>n+x.lessons.length,0);
+       const count=matched.reduce((n,x)=>n+x.count,0);
        folder.innerHTML=`<div class="folder-head"><div class="folder-title"><span class="folder-icon">📁</span><h3>${escape(group.name)}</h3></div><div><span class="badge">${count} bài</span> <span class="chev">›</span></div></div><div class="folder-body"></div>`;
        folder.querySelector('.folder-head').onclick=()=>toggle(folder);
        const body=folder.querySelector('.folder-body');
-       for(const {u,lessons} of matched){
-         if(u.type==='exam-folder'){const f=examSchoolFolder(g,{...u,lessons},q);if(f)body.append(f);continue;}
+       for(const {u,lessons,examFolder} of matched){
+         if (examFolder) { body.append(examFolder); continue; }
          const num=(u.name.match(/Unit\\s+(\\d+)/i)||[])[1];
          if(!num){const grid=document.createElement('div');grid.className='grammar-list';for(const l of lessons){const a=document.createElement('a');a.className='lesson';a.href=l.href;const strong=document.createElement('strong');strong.textContent=l.title;a.append(strong);grid.append(a);}body.append(grid);continue;}
          const box=document.createElement('div');box.className='unit nested-unit'+(q?' open':'');
@@ -141,9 +148,10 @@ export function render(q=''){
  });
  empty.style.display=found?'none':'block';
 }
-function examSchoolFolder(grade, unit, query) {
+function examSchoolFolder(grade, unit, query, groupName = '') {
   const groups = numberedSchools.get(unit.lessons[0]?.href);
-  const schools = renderSchoolFolders(unit.lessons, query, `${grade.grade} ${unit.name}`, groups, printLinksByGrade[grade.grade]);
+  const context = groupName ? `${grade.grade} ${groupName} ${unit.name}` : `${grade.grade} ${unit.name}`;
+  const schools = renderSchoolFolders(unit.lessons, query, context, groups, printLinksByGrade[grade.grade]);
   if (!schools.count) return null;
   const folder = document.createElement('details'); folder.className = 'folder exam-school-folder'; folder.open = !!query;
   const head = document.createElement('summary'); head.className = 'folder-head';

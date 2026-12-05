@@ -1,7 +1,7 @@
 import { SignJWT, importPKCS8 } from 'jose';
 
 const tokenUrl = 'https://oauth2.googleapis.com/token';
-const cloudScope = 'https://www.googleapis.com/auth/cloud-platform';
+export const cloudScope = 'https://www.googleapis.com/auth/cloud-platform';
 const sheetScope = 'https://www.googleapis.com/auth/spreadsheets.readonly';
 const tab = "'Thông tin học sinh'";
 let keyPromise;
@@ -50,13 +50,17 @@ export async function googleToken(env) {
   return oauth.token;
 }
 
+export async function serviceAccountToken(env, email, scope) {
+  if (!email) throw new Error('Missing service account');
+  const result = await googleJson(`https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(email)}:generateAccessToken`,
+    { token: await googleToken(env), body: { scope: [scope], lifetime: '900s' } });
+  if (!result.ok || !result.data.accessToken) throw new Error('Google service account token unavailable');
+  return { token: result.data.accessToken, expires: Date.parse(result.data.expireTime) - 60000 };
+}
+
 async function viewerToken(env) {
   if (env.GOOGLE_SERVICE_ACCOUNT !== keySource || !viewer || viewer.expires < Date.now()) {
-    const email = `student-library-sheet@${env.PROJECT_ID}.iam.gserviceaccount.com`;
-    const result = await googleJson(`https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${email}:generateAccessToken`,
-      { token: await googleToken(env), body: { scope: [sheetScope], lifetime: '900s' } });
-    if (!result.ok || !result.data.accessToken) throw new Error('Sheets credentials unavailable');
-    viewer = { token: result.data.accessToken, expires: Date.parse(result.data.expireTime) - 60000 };
+    viewer = await serviceAccountToken(env, `student-library-sheet@${env.PROJECT_ID}.iam.gserviceaccount.com`, sheetScope);
   }
   return viewer.token;
 }

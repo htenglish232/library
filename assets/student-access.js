@@ -23,7 +23,7 @@ async function callStudentAccess(data, user) {
   if (response.ok && payload.result) return payload.result;
   const code = payload.error?.status;
   const inactive = payload.error?.details?.reason === 'inactive';
-  const error = new Error(inactive ? 'Tài khoản đã nghỉ học. Vui lòng liên hệ HT English.' : messages[code] ?? messages.UNAVAILABLE);
+  const error = new Error(inactive ? 'STUDENT ID ĐÃ BỊ VÔ HIỆU HÓA. Vui lòng liên hệ Admin HT English để được hỗ trợ.' : messages[code] ?? messages.UNAVAILABLE);
   error.code = code;
   throw error;
 }

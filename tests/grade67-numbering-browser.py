@@ -7,14 +7,19 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(os.environ.get('GRADE67_NUMBERING_OUTPUT', '/tmp/ht-grade67-numbering'))
 OUT.mkdir(parents=True, exist_ok=True)
-data = json.loads((ROOT / 'catalog/current-library-catalog.json').read_text())['data']
-# Keep this historical exam-only fixture; new Grade 6 game pairs have a dedicated test.
+data = json.loads((ROOT / 'catalog/current-library-catalog.json').read_text(encoding='utf-8'))['data']
+# Keep the midterm exam-only fixture. Final exams and paired games have separate checks.
+final_paths = ('grade-6/De_thi_cuoi_HK_1/', 'grade-7/De_thi_HHK_1/', 'grade-8/De_thi_HKK_1/')
 for grade in data:
+    for unit in grade['units']:
+        unit['lessons'] = [lesson for lesson in unit['lessons'] if not lesson['href'].startswith(final_paths)]
+    grade['units'] = [unit for unit in grade['units'] if unit['lessons']]
     if grade['grade'] in ['Grade 6','Grade 7']:
         for unit in grade['units']: unit['lessons']=[l for l in unit['lessons'] if not l['href'].endswith('/practice-dual-mode.html')]
-old_view = subprocess.check_output(['git','show','808d2a6:assets/catalog-view.js'], cwd=ROOT, text=True).replace("'./school-folders.js?v=20261023-exam-numbering'", "'./school-folders-before-numbering.js'")
-old_folders = subprocess.check_output(['git','show','808d2a6:assets/school-folders.js'], cwd=ROOT, text=True)
-fixture = re.sub(r'<script type="module"[^>]*></script>', '', (ROOT / 'index.html').read_text())
+reference = '9938a2c'
+old_view = subprocess.check_output(['git','show',f'{reference}:assets/catalog-view.js'], cwd=ROOT, encoding='utf-8').replace("'./school-folders.js?v=20261024-all-dual'", "'./school-folders-before-numbering.js'")
+old_folders = subprocess.check_output(['git','show',f'{reference}:assets/school-folders.js'], cwd=ROOT, encoding='utf-8')
+fixture = re.sub(r'<script type="module"[^>]*></script>', '', (ROOT / 'index.html').read_text(encoding='utf-8'))
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args): pass
@@ -55,7 +60,7 @@ try:
             return page
         before = page_for('catalog-view-before-numbering.js')
         page = page_for('catalog-view.js?v=20261023-grade67-numbering')
-        inventory=json.loads((ROOT/'docs/grade67-exam-inventory.json').read_text())
+        inventory=json.loads((ROOT/'docs/grade67-exam-inventory.json').read_text(encoding='utf-8'))
         legacy=json.loads(json.dumps(data))
         for grade in legacy:
             for unit in grade['units']:unit['lessons']=[l for l in unit['lessons'] if not l['href'].endswith('-dual-mode.html')]
@@ -64,18 +69,21 @@ try:
             snapshots=[]
             for target in [before,page]:
                 target.get_by_role('button',name=grade,exact=True).click()
-                snapshots.append(target.locator('#content').inner_html())
+                snapshots.append(target.locator('.grade-section.active').inner_html())
             assert snapshots[0]==snapshots[1],grade
-        passed('all previous Grade 4/5/8 entries render exactly as before; the 19 dual-mode entries is tested separately')
+        passed('Grade 4/5/8 fixture entries render exactly as in the approved reference')
         for target in [before,page]:target.evaluate('d=>window.view.setCatalog(d,2)',data)
         for grade,total,school_count in [('Grade 6',16,14),('Grade 7',14,14)]:
             snapshots=[]
             for target in [before,page]:
                 target.get_by_role('button',name=grade,exact=True).click()
-                snapshots.append(target.locator('.grade-section.active > :not(.exam-school-folder)').evaluate_all('(els)=>els.map(e=>e.outerHTML)'))
+                snapshots.append(target.locator('.grade-section.active > :not(.exam-school-folder):not(:has(.exam-school-folder))').evaluate_all('(els)=>els.map(e=>e.outerHTML)'))
             assert snapshots[0]==snapshots[1],grade
             folder=page.locator('.grade-section.active .exam-school-folder')
-            expect(folder).to_have_count(1);folder.locator('.folder-head').click()
+            expect(folder).to_have_count(1)
+            if grade == 'Grade 6':
+                page.locator('.grade-section.active > .folder:has(.exam-school-folder) > .folder-head').click()
+            folder.locator('.folder-head').click()
             expect(folder.locator('.school-folder')).to_have_count(school_count)
             expect(folder.locator('a.exam-resource')).to_have_count(total)
             expect(folder.locator('a.game-resource')).to_have_count(0)

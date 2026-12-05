@@ -1,11 +1,13 @@
 import { db } from './firebase-client.js';
 import { doc, onSnapshot } from './firebase-sdk.js';
 import { setupLogin, observeAccess, showSession, explainAuthError } from './session.js';
+import { staffReturnUrl } from './staff-return.js';
 import { releaseCatalogView } from './catalog-release.js?v=grade8-hki-games';
 import { decodeCatalog } from './catalog-data.js?v=20261128-grade3-review';
-import { setCatalog, clearCatalog } from './catalog-view.js?v=grade8-hki-games';
+import { setCatalog, clearCatalog } from './catalog-view.js?v=grade6-midterm-search';
 
 setupLogin();
+const returnTo = staffReturnUrl(new URLSearchParams(location.search).get('returnTo'));
 let generation = 0, loadedFor = null, stopCatalog = () => {};
 const message = document.getElementById('auth-message');
 function hideCatalog() {
@@ -17,6 +19,10 @@ observeAccess(async state => {
   showSession(state);
   document.getElementById('admin-link').hidden = !state.admin;
   if (!state.allowed) { generation++; hideCatalog(); return; }
+  if (returnTo) {
+    location.replace(returnTo.href);
+    return;
+  }
   if (loadedFor === state.user.uid) return;
   const current = ++generation;
   hideCatalog(); message.textContent = 'Đang tải danh mục…';
