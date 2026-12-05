@@ -1,9 +1,10 @@
 """Read-only verification of the October 23 recovery against immutable Git objects."""
 from pathlib import Path
-import hashlib, json, subprocess
+import hashlib, json, re, subprocess, sys
 
 ROOT = Path(__file__).resolve().parents[1]
 CURRENT_MAIN = 'ff64f80'
+integration_only = '--integration-only' in sys.argv
 # Pinned SHA-256 of the trusted integration from 7cfca10; no orphaned-branch dependency.
 
 def blob(commit, name):
@@ -17,9 +18,10 @@ ui_runtime = {
     # Model already evolved for Grade 6/7 multi-field source answers before this change.
     'grade-8/De_thi_GHK1/shared-practice/model.js',
 }
-for name in files:
-    if name != 'index.html' and name not in ui_runtime:
-        assert (ROOT / name).read_bytes() == blob(CURRENT_MAIN, name), 'Current main file changed: ' + name
+if not integration_only:
+    for name in files:
+        if name != 'index.html' and name not in ui_runtime:
+            assert (ROOT / name).read_bytes() == blob(CURRENT_MAIN, name), 'Current main file changed: ' + name
 
 trusted = {
     '.firebaserc': '4b52cfb9848639b070817710bc881bf7740a9999634f9c7f1681b6c2fccbff50',
@@ -42,5 +44,11 @@ assert 'id="library" hidden' in index and 'assets/library.js?v=' in index
 game_dir = ROOT / 'grade-8/De_thi_GHK1/12_THCS_Truc_Hung'
 game = json.loads((game_dir / 'practice-game-data.js').read_text().split('window.HT_PRACTICE_DATA = ', 1)[1].strip()[:-1])
 assert [track['src'] for track in game['tracks']] == ['Part 1.mp3', 'Part 2.mp3']
-assert hashlib.sha256((game_dir / game['exam']['sourceHtml']).read_bytes()).hexdigest() == game['exam']['sourceSha256']
-print(f'PASS {len([name for name in files if name != 'index.html' and name not in ui_runtime])} protected source files byte-identical, including all exams, audio and the restored Truc Hung game; shared game UI checked separately. Firebase project/config/Rules/Admin logic and legacy catalog preserved; production not contacted.')
+source_exam = (game_dir / game['exam']['sourceHtml']).read_bytes()
+if integration_only:
+    source_exam = re.sub(rb'\r?\n<!-- ht-student-gate:start -->[\s\S]*?<!-- ht-student-gate:end -->', b'', source_exam)
+assert hashlib.sha256(source_exam).hexdigest() == game['exam']['sourceSha256']
+if integration_only:
+    print('PASS pinned Firebase integration, teacher authorization config, legacy catalog and restored Truc Hung source exam.')
+else:
+    print('PASS recovery snapshot, pinned Firebase integration and restored Truc Hung source exam.')

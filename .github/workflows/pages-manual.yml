@@ -1,5 +1,7 @@
 name: Publish reviewed library to GitHub Pages (manual only)
 on:
+  pull_request:
+    paths: ['assets/**', 'grade-*/**', 'Apps for IELTS/**', 'tests/**', 'tools/**', '.github/workflows/pages-manual.yml']
   workflow_dispatch:
     inputs:
       confirmation:
@@ -13,8 +15,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prepare:
-    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'DEPLOY HT ENGLISH LIBRARY'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && inputs.confirmation == 'DEPLOY HT ENGLISH LIBRARY')
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,15 +33,17 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
-      - run: npm run build && npm run check:catalog && npm run test:prepare
+      - run: npm run build && npm run check:catalog && node tools/install-student-gates.mjs --check && npm run test:prepare
       - run: python3 -m pip install playwright==1.58.0
       - run: python3 -m playwright install --with-deps chromium
       - run: npm run test:emulators
       - run: node tools/prepare-site.mjs
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'workflow_dispatch'
         with:
           path: .site
   publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmation == 'DEPLOY HT ENGLISH LIBRARY'
     needs: prepare
     permissions:
       pages: write

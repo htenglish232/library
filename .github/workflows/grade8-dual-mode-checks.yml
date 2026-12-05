@@ -42,7 +42,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,6 +56,9 @@ jobs:
       - run: python -m pip install playwright==1.58.0
       - run: python -m playwright install --with-deps chromium
       - run: npm ci
+      - name: Prepare legacy game and exam fixtures
+        if: ${{ hashFiles('tools/install-student-gates.mjs') != '' }}
+        run: node tools/install-student-gates.mjs --content-fixtures
       - name: Preserve the original Stage 1 scope when testing that snapshot
         if: ${{ hashFiles('docs/grade8-all-dual-mode/inventory.json') == '' }}
         run: python tools/verify-dual-mode-preservation.py

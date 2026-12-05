@@ -31,7 +31,7 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         return super().translate_path(path)
     def copyfile(self,source,output):
         try: super().copyfile(source,output)
-        except (BrokenPipeError,ConnectionResetError): pass # Browser closes an audio stream on navigation.
+        except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError): pass # Browser closes an audio stream on navigation.
 server=http.server.ThreadingHTTPServer(('127.0.0.1',8765),functools.partial(QuietHandler,directory=str(ROOT)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 BASE='http://127.0.0.1:8765/'
@@ -123,13 +123,15 @@ with sync_playwright() as p:
             assert grammar.locator('a.lesson').evaluate_all('(els)=>els.map(e=>e.getAttribute("href").split("/").at(-1))')==[record['file'] for record in manifest]
             print('PASS authenticated Grade 3 Grammar shows all 30 worksheets in manifest order',flush=True)
         if grade['grade']=='Grade 8':
-            schools=teacher.locator('.exam-school-folder .school-folder')
+            midterm=teacher.locator('.exam-school-folder').filter(has=teacher.get_by_role('heading',name='Đề thi GHK1',exact=True))
+            schools=midterm.locator('.school-folder')
             assert schools.count()==17
             phuong=schools.filter(has=teacher.locator('.school-name',has_text='THCS Phương Định'))
             assert phuong.count()==1 and phuong.locator('a.lesson').count()==4
     teacher.get_by_role('button',name='Grade 8',exact=True).click()
-    teacher.locator('.folder').filter(has=teacher.get_by_role('heading',name='Đề thi GHK1',exact=True)).locator('.folder-head').click()
-    school=teacher.locator('.exam-school-folder .school-folder').filter(has=teacher.locator('.school-name',has_text='THCS Trực Tuấn'))
+    midterm=teacher.locator('.exam-school-folder').filter(has=teacher.get_by_role('heading',name='Đề thi GHK1',exact=True))
+    midterm.locator('.folder-head').click()
+    school=midterm.locator('.school-folder').filter(has=teacher.locator('.school-name',has_text='THCS Trực Tuấn'))
     expect(school.locator('a.lesson')).to_have_count(3)
     expect(school.locator('a.lesson').first).to_be_hidden()
     school.locator('.school-summary').click()
@@ -160,8 +162,8 @@ with sync_playwright() as p:
     expect(teacher.locator('a.lesson[href="grade-8/De_thi_GHK1/1_THCS Truc Tuan/truc-tuan-game-test.html"]')).to_be_visible()
     teacher.locator('#search').fill('2 chế độ')
     dual_href='grade-8/De_thi_GHK1/1_THCS Truc Tuan/truc-tuan-dual-mode.html'
-    dual=teacher.locator('a.lesson').filter(has_text='Game đề số 1 – THCS Trực Tuấn')
-    expect(dual).to_have_count(1);assert dual.get_attribute('href')==dual_href
+    dual=teacher.locator(f'a.lesson[href="{dual_href}"]')
+    expect(dual).to_have_count(1);expect(dual.locator('strong')).to_have_text('Game đề số 1 – THCS Trực Tuấn')
     dual_errors=[];teacher.on('pageerror',lambda e:dual_errors.append(str(e)))
     dual.click();expect(teacher.locator('#welcome')).to_be_visible()
     assert teacher.evaluate('HT_PRACTICE_DATA.questions.length')==42
@@ -210,7 +212,7 @@ with sync_playwright() as p:
     count+=1;print('PASS all 19 exact dual-mode links open their own source data from the authenticated library, including both exams of Dao Su Tich and Phuong Dinh',flush=True)
 
     teacher.locator('#search').fill('Phương Định')
-    matched=teacher.locator('.exam-school-folder .school-folder')
+    matched=teacher.locator('.exam-school-folder').filter(has=teacher.get_by_role('heading',name='Đề thi GHK1',exact=True)).locator('.school-folder')
     expect(matched).to_have_count(1)
     expect(matched.locator('a.lesson')).to_have_count(4)
     expect(matched.locator('a.lesson').first).to_be_visible()
@@ -454,6 +456,12 @@ with sync_playwright() as p:
     context,exercise=new_page()
     url='grade-7/De_thi_GHK_1/1_THCS_Truc_Thai/1%20THCS%20Truc%20Thai.html'
     assert exercise.goto(BASE+url).status==200
+    expect(exercise.locator('#student-access')).to_be_visible()
+    expect(exercise.locator('.question-card').first).to_be_hidden()
+    login(exercise,'active@example.test')
+    expect(exercise.locator('#library')).to_be_visible()
+    assert exercise.goto(BASE+url).status==200
+    expect(exercise.locator('#student-access')).to_be_hidden()
     assert exercise.locator('.question-card').count()>0
     exercise.locator('#studentName').fill('Học sinh kiểm thử')
     exercise.locator('#submitBtn').click(); exercise.locator('#confirmSubmit').click()
@@ -461,7 +469,7 @@ with sync_playwright() as p:
     expect(exercise.locator('#submitBtn')).to_be_disabled()
     audio=exercise.request.get(BASE+'grade-7/De_thi_GHK_1/1_THCS_Truc_Thai/Task%201.mp3')
     assert audio.status==200 and len(audio.body())>1000
-    count+=1; print('PASS anonymous direct exercise, scoring submission and audio request',flush=True)
+    count+=1; print('PASS anonymous worksheet gate, active teacher direct access, scoring submission and audio request',flush=True)
     # Emulate a production catalog that adopted previous releases, then deleted
     # the old game and hid the exam. Stage only the new release, never resurrect.
     upgrade_context,upgrade=new_page();login(upgrade,'admin@example.test',path='admin.html')

@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ht-english-student-access",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": { "PROJECT_ID": "ht-english-library", "BULK_ENABLED": "false" },
+  "durable_objects": { "bindings": [{ "name": "STUDENTS", "class_name": "StudentAccessState" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StudentAccessState"] }]
+}

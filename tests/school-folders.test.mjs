@@ -36,11 +36,13 @@ test('game placed before exam uses exact school directory, including nested game
 });
 test('hidden lessons and folders stay absent when rendering the visible server catalog',()=>{
  const raw=structuredClone(data),grade=raw.find(g=>g.grade==='Grade 8'),unit=grade.units.find(u=>u.type==='exam-folder');
+ const otherExamFolders=grade.units.filter(u=>u.type==='exam-folder'&&u!==unit).map(u=>u.name);
  const game=unit.lessons.find(l=>l.href.includes('truc-tuan-game-test'));game.hidden=true;
  let visible=visibleCatalog(raw).find(g=>g.grade==='Grade 8').units.find(u=>u.type==='exam-folder');
  assert.ok(!groupSchoolLessons(visible.lessons).flatMap(s=>s.lessons).some(l=>l.href===game.href));
  unit.hidden=true;
- assert.ok(!visibleCatalog(raw).find(g=>g.grade==='Grade 8').units.some(u=>u.type==='exam-folder'));
+ const remaining=visibleCatalog(raw).find(g=>g.grade==='Grade 8').units.filter(u=>u.type==='exam-folder');
+ assert.deepEqual(remaining.map(u=>u.name),otherExamFolders);
 });
 test('unknown custom resources remain visible without inventing a school or game',()=>{
  const original=[{title:'Bài Admin mới',href:'https://example.com/custom.html'},{title:'Bài khác',href:'https://example.net/custom.html'}];
